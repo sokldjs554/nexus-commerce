@@ -137,6 +137,8 @@ def choose(question, s, use_model):
     explicit = None
     if re.search("안전|부상|다친|위험", q):
         explicit = "safety"
+    elif s.topic == chat.BOTH:
+        explicit = "inspect"
     elif re.search("급증|늘어난|증가|상승|치솟|많아진|악화|튀는", q):
         explicit = "growth"
     elif re.search("반복|가장많|최다|빈번|자주", q):
@@ -187,7 +189,7 @@ def choose(question, s, use_model):
 
 
 def auto_docs(topic):
-    if topic in ("배송 지연", "포장 파손", "주문 오류"):
+    if topic in ("배송 지연", "포장 파손", "주문 오류", chat.BOTH):
         return ["물류 요청서", "마케팅 검토"]
     if topic == "상품 불량":
         return ["상품 기획", "팀 보고서"]

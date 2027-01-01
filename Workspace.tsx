@@ -45,7 +45,13 @@ type Scope = {
   docs: string[];
   top: number;
 };
-type Document = { title: string; body: string; source: string };
+const bothTopic = "포장과 배송 지연 동시 언급";
+type Document = {
+  title: string;
+  body: string;
+  source: string;
+  references?: number[];
+};
 type AgentReport = {
   elapsed: number;
   threshold: number;
@@ -73,6 +79,7 @@ function stored<T>(key: string, fallback: T): T {
 const assignment =
   "최근 7일 급증한 불만을 찾아 관련 언급까지 확인하고 담당 팀별 초안을 만들어 줘";
 type Result = {
+  clues?: Record<string, number>;
   sales?: Report;
   salesLink?: boolean;
   marketLink?: boolean;
@@ -353,6 +360,7 @@ export function Workspace({
         : current.ids
     : [];
   const extras = new Set(current?.extra);
+  const [grouped, groupText] = useState(false);
   const shown = evidence
     .map((id) => byId.get(id))
     .filter(
@@ -362,6 +370,15 @@ export function Workspace({
           .toLowerCase()
           .includes(search.trim().toLowerCase()),
     );
+  const repeated = new Map<string, Review[]>();
+  if (grouped)
+    for (const r of shown) {
+      if (!repeated.has(r.text)) repeated.set(r.text, []);
+      repeated.get(r.text)!.push(r);
+    }
+  const visible = grouped
+    ? Array.from(repeated.values(), (rs) => rs[0])
+    : shown;
   const admin = identity.role === "admin";
   const samples = calc.now.filter((r) => r.danger);
   const alert = samples[0];
@@ -388,6 +405,7 @@ export function Workspace({
   }, [turns.length, active, waiting]);
   useEffect(() => {
     find("");
+    groupText(false);
     more(24);
   }, [selected, tab]);
   function close() {
@@ -735,7 +753,7 @@ export function Workspace({
       <span>
         {withModel
           ? "요청문만 기기 내 모델에 전달 · 실패 시 규칙 사용"
-          : "규칙으로 조사 · 모델 호출 없음"}
+          : "규칙으로 조사해 원문과 팀별 초안을 제안합니다"}
       </span>
     </div>
   ) : creative ? (
@@ -743,7 +761,7 @@ export function Workspace({
     s.model +
     "에 최근 대화와 집계, 원문 최대 3건을 보냅니다. 답변은 검토해 주세요."
   ) : identity.demo ? (
-    "체험판 · 서버에서 규칙으로 분석 · 개인정보 입력 금지"
+    "상품·기간별 건수와 원문 확인 · 개인정보 입력 금지"
   ) : (
     "파일의 마지막 날짜 기준 · 규칙으로 집계 · 외부 전송 없음"
   );
@@ -824,7 +842,7 @@ export function Workspace({
       </div>
       {identity.demo && (
         <div className="nxDemoNotice">
-          <span>가상 데이터 체험판 · 변경 내용은 임시 저장됩니다.</span>
+          <span>가상 데이터 체험판 · 탭을 닫기 전 문서를 내려받으세요.</span>
           <button onClick={() => setModal("테스트 안내")}>테스트 안내</button>
         </div>
       )}
@@ -869,7 +887,31 @@ export function Workspace({
             {!creative && !agent && (
               <div className="nxStarts">
                 <div>이 파일에서 시작하기</div>
-                <button onClick={() => ask(firstQuestion)}>
+                {alert && (
+                  <button
+                    className="nxUrgent"
+                    onClick={() =>
+                      ask(alert.product + " 안전 신호를 확인해 줘", {
+                        ...blank,
+                        product: alert.product,
+                        topic: "안전 신호",
+                      })
+                    }
+                  >
+                    <i />
+                    <span>
+                      <b>안전 우선</b> {alert.product}　“
+                      {alert.text.slice(0, 48)}
+                      {alert.text.length > 48 ? "…" : ""}”
+                    </span>
+                    <ArrowUpRight />
+                  </button>
+                )}
+
+                <button
+                  className="nxPriority"
+                  onClick={() => ask(firstQuestion)}
+                >
                   <MessagesSquare />
                   {firstQuestion}
                   <ArrowUpRight />
@@ -884,7 +926,7 @@ export function Workspace({
                 {signals.length > 0 && canRun && (
                   <button
                     className="nxSignal"
-                    title="업무 맡기기에서 조사"
+                    title="업무 맡기기에 요청문을 입력합니다. 전송 후 조사를 시작합니다."
                     onClick={() => {
                       switchMode("agent");
                       setText(assignment);
@@ -892,8 +934,12 @@ export function Workspace({
                   >
                     <TrendingUp />
                     <span>
-                      {signals[0].product}　{signals[0].topic} +
-                      {signals[0].delta.toFixed(1)}%p
+                      {signals[0].product}　{signals[0].topic}
+                      <small>
+                        직전 7일 {signals[0].then}건 → 최근 7일{" "}
+                        {signals[0].count}건 · 비중 +
+                        {signals[0].delta.toFixed(1)}%p
+                      </small>
                     </span>
                     <b>조사 맡기기</b>
                     <ArrowUpRight />
@@ -919,24 +965,6 @@ export function Workspace({
                     <span>
                       {group[0].product}　{group[0].label} {group.length}건
                       살펴보기
-                    </span>
-                    <ArrowUpRight />
-                  </button>
-                )}
-                {alert && (
-                  <button
-                    onClick={() =>
-                      ask(alert.product + " 안전 신호를 확인해 줘", {
-                        ...blank,
-                        product: alert.product,
-                        topic: "안전 신호",
-                      })
-                    }
-                  >
-                    <i />
-                    <span>
-                      {alert.product}　“{alert.text.slice(0, 32)}
-                      {alert.text.length > 32 ? "…" : ""}”
                     </span>
                     <ArrowUpRight />
                   </button>
@@ -1068,6 +1096,66 @@ export function Workspace({
                       <>
                         {!t.model && (
                           <Compare turn={t} pick={(v) => panel(i, v)} />
+                        )}
+                        {t.clues && t.count > 0 && (
+                          <section className="nxClues">
+                            <b>
+                              {t.scope.topic === bothTopic
+                                ? "포장과 배송 지연을 함께 언급한 원문"
+                                : t.scope.broad
+                                  ? "주 분류 " +
+                                    (t.count - t.extra.length) +
+                                    "건 + 추가 후보 " +
+                                    t.extra.length +
+                                    "건"
+                                  : "주 분류가 포장 파손인 리뷰"}
+                            </b>
+                            <small>
+                              {Object.entries(t.clues)
+                                .map(([k, n]) => k + " " + n + "건")
+                                .join(" · ")}
+                            </small>
+                            <small>
+                              같은 글에 여러 표현이 있을 수 있습니다. 전체
+                              주문의 파손률은 알 수 없습니다.
+                            </small>
+                            {t.scope.topic === bothTopic ? (
+                              <button
+                                onClick={() =>
+                                  ask(
+                                    "포장 관련 표현 전체 보기",
+                                    {
+                                      ...t.scope,
+                                      topic: "포장 파손",
+                                      broad: true,
+                                      docs: [],
+                                    },
+                                    "현재",
+                                  )
+                                }
+                              >
+                                포장 관련 표현 전체 보기
+                              </button>
+                            ) : (
+                              <button
+                                className="nxBoth"
+                                onClick={() =>
+                                  ask(
+                                    "배송 지연과 포장 둘 다 언급한 글만",
+                                    {
+                                      ...t.scope,
+                                      topic: bothTopic,
+                                      broad: false,
+                                      docs: [],
+                                    },
+                                    "현재",
+                                  )
+                                }
+                              >
+                                포장 + 배송 지연 둘 다 보기
+                              </button>
+                            )}
+                          </section>
                         )}
                         {t.tasks.map((k) => (
                           <button
@@ -1245,9 +1333,18 @@ export function Workspace({
             {tab === "문서" ? (
               <div className="nxDocs">
                 <small>
-                  편집 가능한 검토용 초안입니다. 별도 저장 전에는 이 대화에만
-                  남습니다. 승인·발송은 이루어지지 않습니다.
+                  {identity.demo
+                    ? "초안은 자동 저장되지 않습니다. 보관함에 저장해도 이 탭을 닫으면 사라집니다. 계속 보려면 내려받으세요."
+                    : "초안은 자동 저장되지 않습니다. 새 대화나 새로고침 전에 저장하세요."}{" "}
+                  승인·발송은 하지 않습니다.
                 </small>
+                <button
+                  className="nxKeep"
+                  onClick={() => setModal("대화 보관함")}
+                >
+                  <Save />
+                  문서 {current.documents.length}개와 대화 함께 보관
+                </button>
                 {current.documents.map((d, i) => (
                   <div key={d.title}>
                     <div className="nxLine">
@@ -1278,7 +1375,24 @@ export function Workspace({
                       value={d.body}
                       onChange={(e) => editDoc(i, e.target.value)}
                     />
-                    <small>{d.source}</small>
+                    {d.references?.length ? (
+                      <div className="nxRefs">
+                        근거 예시{" "}
+                        {d.references.map((id) => {
+                          const r = byId.get(id);
+                          return (
+                            r && (
+                              <button key={id} onClick={() => open(r)}>
+                                {r.rid}
+                                <ArrowUpRight />
+                              </button>
+                            )
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <small>{d.source}</small>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1290,18 +1404,48 @@ export function Workspace({
                   value={search}
                   onChange={(e) => find(e.target.value)}
                 />
+                <label className="nxBundle">
+                  <input
+                    type="checkbox"
+                    checked={grouped}
+                    onChange={(e) => {
+                      groupText(e.target.checked);
+                      more(24);
+                    }}
+                  />{" "}
+                  같은 문장 묶기{" "}
+                  {grouped &&
+                    " · " + shown.length + "건 / " + visible.length + "개 문장"}
+                </label>
                 <div className="nxEvidence">
                   {!shown.length && <p>조건에 맞는 원문이 없습니다.</p>}
-                  {shown.slice(0, limit).map((r) => (
+                  {visible.slice(0, limit).map((r) => (
                     <div key={r.id}>
                       <small>
                         {r.rid}　{r.dt}　{r.stars}점　{r.label}
                         {extras.has(r.id) && <b>　추가 후보</b>}
+                        {!!r.danger && <b>　안전 관련 표현 · 먼저 확인</b>}
+                        {r.reason?.includes("별점 충돌") && (
+                          <b>　별점과 본문 확인</b>
+                        )}
                       </small>
                       <button onClick={() => open(r)}>
                         {r.text}
                         <ArrowUpRight />
                       </button>
+                      {grouped && (
+                        <details className="nxGrouped">
+                          <summary>
+                            동일 문장 {repeated.get(r.text)!.length}건 · 원문별
+                            확인
+                          </summary>
+                          {repeated.get(r.text)!.map((item) => (
+                            <button key={item.id} onClick={() => open(item)}>
+                              {item.rid} · {item.product} · {item.stars}점
+                            </button>
+                          ))}
+                        </details>
+                      )}
                       <div className="nxLine">
                         <small>{r.product}</small>
                         <button
@@ -1321,6 +1465,7 @@ export function Workspace({
                             )
                           }
                         >
+                          {grouped && r.rid + " "}
                           {tab === "제외" ? (
                             <>
                               <Undo2 />
@@ -1333,9 +1478,9 @@ export function Workspace({
                       </div>
                     </div>
                   ))}
-                  {limit < shown.length && (
+                  {limit < visible.length && (
                     <button onClick={() => more(limit + 30)}>
-                      더 보기 · {shown.length - limit}건
+                      더 보기 · {visible.length - limit}건
                     </button>
                   )}
                 </div>
@@ -1393,7 +1538,9 @@ export function Workspace({
             <>
               <p>{s.batch.name} · 이 파일의 대화</p>
               <small>
-                저장을 누르면 질문·응답과 편집된 문서가 이 브라우저에 남습니다.
+                {identity.demo
+                  ? "저장한 질문·응답과 문서는 현재 탭에서만 유지됩니다."
+                  : "저장한 질문·응답과 편집된 문서가 이 브라우저에 남습니다."}
                 공용 기기에서는 주의하세요. 원문을 다시 검토하면 과거 결과에는
                 변경 표시가 붙습니다.
               </small>
@@ -1735,6 +1882,7 @@ export function Workspace({
                     "불만",
                     "안전 신호",
                     "검토 대기",
+                    bothTopic,
                     ...s.labels,
                   ].map((p) => (
                     <option key={p}>{p}</option>

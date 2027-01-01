@@ -143,7 +143,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
                     "document.querySelector('.nxSource').innerText.includes('모노리빙')"
                 )
             js("document.querySelector('.toast')?.click()")
-            click(".nxStarts button")
+            click(".nxPriority")
             check("document.body.innerText.includes('135 / 544')")
             click(".nxTask:last-of-type")
             check("document.body.innerText.includes('28 / 132')")

@@ -817,3 +817,80 @@ button.nxBack {
     font-size: 12px;
   }
 }
+
+.nxStarts .nxUrgent {
+  color: #753812;
+  background: #fff6eb;
+  border-radius: 9px;
+}
+.nxUrgent b {
+  margin-right: 6px;
+}
+.nxSignal small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.nxClues {
+  border-left: 2px solid #9cacc8;
+  margin: 14px 0;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.nxClues small {
+  display: block;
+  margin: 4px 0;
+  color: #535d70;
+  font-size: 13px;
+}
+.nxClues button,
+.nxRefs button,
+.nxDocs .nxKeep,
+.nxGrouped button {
+  color: var(--tone);
+  font-size: 13px;
+  padding: 6px 2px;
+}
+.nxRefs,
+.nxBundle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  font-size: 13px;
+  color: #515b6b;
+}
+.nxRefs svg,
+.nxKeep svg {
+  width: 15px;
+  height: 15px;
+}
+.nxBundle {
+  margin: 4px 0 6px;
+}
+.nxBundle input {
+  width: auto;
+  margin: 0;
+}
+.nxGrouped {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.nxGrouped summary {
+  cursor: pointer;
+}
+.nxGrouped button {
+  display: block;
+  text-align: left;
+}
+.nxDocs .nxKeep {
+  margin: 8px 0 0;
+  display: flex;
+  gap: 5px;
+}
+.nxStarts .nxUrgent span {
+  white-space: normal;
+  line-height: 1.55;
+  word-break: keep-all;
+}

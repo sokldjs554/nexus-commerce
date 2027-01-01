@@ -177,3 +177,64 @@ class Chat(unittest.TestCase):
         rows, errors = parse(f.getvalue(), True, info["mapping"])
         self.assertEqual(rows, [["001", "2026-12-23", "조명", 4, "후기"]])
         self.assertFalse(errors)
+
+    def test_packing_intersection(self):
+        broad = self.ask("최근 7일 텀블러 포장 관련 언급 포함")
+        self.assertEqual((broad["count"], len(broad["extra"])), (45, 17))
+        self.assertEqual(
+            broad["clues"],
+            {
+                "선물": 8,
+                "배송 지연": 11,
+                "찢어짐": 8,
+                "내부 움직임": 17,
+                "눌림·찌그러짐": 20,
+            },
+        )
+        for q in (
+            "배송과 포장 둘 다 언급한 리뷰만 보여줘",
+            "포장과 배송 지연이 함께 나온 글만",
+        ):
+            narrowed = self.ask(q)
+            self.assertEqual((narrowed["count"], narrowed["total"]), (11, 132))
+            self.assertTrue(set(narrowed["ids"]) < set(broad["ids"]))
+            self.assertEqual(narrowed["clues"]["배송 지연"], 11)
+        self.assertEqual(self.ask("주 분류만")["count"], 28)
+        self.assertEqual(self.ask("배송과 섞인 포장 언급도 포함해 줘")["count"], 45)
+
+    def test_team_specific_references_and_exclusion(self):
+        result = self.ask("텀블러 포장 관련 언급 포함 물류팀 요청서와 마케팅 검토")
+        a, b = result["documents"]
+        for d, rids in [(a, ["R0890", "R0911"]), (b, ["R0976", "R0933"])]:
+            for rid in rids:
+                self.assertIn(rid, d["source"])
+                self.assertIn(rid, d["body"])
+            self.assertTrue(set(d["references"]) <= set(result["ids"]))
+        self.assertIn("대체 문구", b["body"])
+        self.assertIn("파손률", b["body"])
+        self.scope["exclude"] = a["references"] + b["references"]
+        fresh = self.ask("", run=True)
+        self.assertEqual((fresh["count"], fresh["total"]), (41, 128))
+        for doc in fresh["documents"]:
+            self.assertTrue(set(doc["references"]).isdisjoint(self.scope["exclude"]))
+            self.assertNotIn("R0890", doc["body"])
+
+    def test_safety_and_contact_history_are_separate(self):
+        r = self.ask("버터 머그 안전 신호 확인")
+        self.assertIn("상담 기록", r["message"])
+        self.assertNotIn("미응답 확정", r["message"])
+
+    def test_delegated_intersection_has_only_matching_evidence(self):
+        q = "최근 7일 텀블러 포장과 배송 지연 둘 다 언급한 글만 팀별 초안"
+        agent = (
+            self.client.post(
+                "/api/agent/1", json=dict(question=q, revision=0, use_model=False)
+            )
+            .raise_for_status()
+            .json()
+        )
+        self.assertEqual(agent["count"], 11)
+        self.assertEqual(len(agent["documents"]), 2)
+        self.assertEqual(agent["ids"], self.ask(q)["ids"])
+        for d in agent["documents"]:
+            self.assertTrue(set(d["references"]) <= set(agent["ids"]))
