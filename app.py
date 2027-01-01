@@ -16,17 +16,31 @@ import conversation, agent, sales, market
 from evaluate import evaluate
 
 ROOT = Path(__file__).resolve().parent
-DB = Path(os.getenv("NEXUS_DB", ROOT / "data/nexus.db"))
+DEMO = None
+if (ROOT / "RELEASE").is_file() or os.getenv("NEXUS_DEMO") == "1":
+    from demo import Demo
+
+    DEMO = Demo()
+    DB = DEMO.seed
+else:
+    DB = Path(os.getenv("NEXUS_DB", ROOT / "data/nexus.db"))
 app = FastAPI()
 app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["127.0.0.1", "localhost", "testserver"]
-    + ([os.environ["NEXUS_HOST"]] if os.getenv("NEXUS_HOST") else []),
+    + ([os.environ["NEXUS_HOST"]] if os.getenv("NEXUS_HOST") else [])
+    + (
+        [os.environ["RENDER_EXTERNAL_HOSTNAME"]]
+        if DEMO and os.getenv("RENDER_EXTERNAL_HOSTNAME")
+        else []
+    ),
 )
 
 
 @app.middleware("http")
 async def guard(req: Request, next):
+    if DEMO:
+        return await DEMO.handle(req, next)
     if req.method == "POST" and (
         req.headers.get("x-nexus") != "1"
         or int(req.headers.get("content-length", 0)) > 5000000
@@ -57,7 +71,7 @@ async def guard(req: Request, next):
 
 @contextmanager
 def db():
-    conn = sqlite3.connect(DB, timeout=10)
+    conn = sqlite3.connect((DEMO.current.get() if DEMO else None) or DB, timeout=10)
     conn.row_factory = sqlite3.Row
     try:
         with conn:
@@ -101,6 +115,8 @@ def init():
         """)
         if not c.execute("select count(*) from batches").fetchone()[0]:
             add(c, "모노리빙 · 가상 데이터", sample(), [])
+            if DEMO:
+                DEMO.seed_sales(c)
 
 
 init()
@@ -124,7 +140,7 @@ def state(batch: int = 1):
         b["errors"] = json.loads(b["errors"])
         return dict(
             batch=b,
-            cloud=service.cloud_enabled(),
+            cloud=False if DEMO else service.cloud_enabled(),
             batches=many(c, "select id,name from batches order by id desc"),
             reviews=many(
                 c,
@@ -224,6 +240,8 @@ def suggest(rid: int):
 def generate(rid: int, d: Draft, request: Request):
     with db() as c:
         row = one(c, "select * from reviews where id=?", rid)
+    if DEMO and (d.llm or d.cloud):
+        raise HTTPException(403, "체험판은 템플릿만 지원합니다.")
     body = ai.draft(row, d.kind)
     source = "규칙 템플릿"
     if row["reason"] and not row["rev"]:
@@ -376,6 +394,8 @@ def experiment():
 
 @app.post("/api/ask/{batch}")
 def ask(batch: int, query: conversation.Query, request: Request):
+    if DEMO and query.creative:
+        raise HTTPException(403, "체험판에서는 모델을 호출할 수 없습니다.")
     if query.creative and request.state.identity["role"] == "viewer":
         raise HTTPException(403, "조회 계정은 로컬 모델을 사용할 수 없습니다.")
     with db() as c:

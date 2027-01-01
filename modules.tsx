@@ -1,3 +1,4 @@
+import { browserStorage } from "./storage";
 import React, { useState, useRef } from "react";
 import { Clock3, ArrowRight, Download, Plus, Trash2 } from "lucide-react";
 import { fmt, pct } from "./analytics";
@@ -19,9 +20,9 @@ export function Trial({ rows, labels }: { rows: Example[]; labels: string[] }) {
   const legacyKey = scope + "nx.last";
   const [sessions, setSessions] = useState<{ at: string; rows: TrialRow[] }[]>(
     () => {
-      const saved = localStorage.getItem(key);
+      const saved = browserStorage().getItem(key);
       if (saved) return JSON.parse(saved);
-      const previous = JSON.parse(localStorage.getItem(legacyKey) || "[]");
+      const previous = JSON.parse(browserStorage().getItem(legacyKey) || "[]");
       return previous.length === 14 ? [{ at: "", rows: previous }] : [];
     },
   );
@@ -59,8 +60,8 @@ export function Trial({ rows, labels }: { rows: Example[]; labels: string[] }) {
         ...sessions,
       ].slice(0, 20);
       setSessions(history);
-      localStorage.setItem(key, JSON.stringify(history));
-      localStorage.removeItem(legacyKey);
+      browserStorage().setItem(key, JSON.stringify(history));
+      browserStorage().removeItem(legacyKey);
     }
     choose(following?.method === "규칙 보조" ? following.rules : "");
     timer.current = performance.now();
@@ -208,8 +209,8 @@ export function Trial({ rows, labels }: { rows: Example[]; labels: string[] }) {
                     )
                       return;
                     setSessions([]);
-                    localStorage.removeItem(key);
-                    localStorage.removeItem(legacyKey);
+                    browserStorage().removeItem(key);
+                    browserStorage().removeItem(legacyKey);
                   }}
                 >
                   전체 기록 삭제
@@ -266,12 +267,12 @@ export function Market({ batch }: { batch: number }) {
   const key = document.documentElement.dataset.scope + "nx.market." + batch;
   const [list, set] = useState<Item[]>(
     () =>
-      JSON.parse(localStorage.getItem(key) || "null") ??
+      JSON.parse(browserStorage().getItem(key) || "null") ??
       (batch === 1 ? items : []),
   );
   function update(next: Item[]) {
     set(next);
-    localStorage.setItem(key, JSON.stringify(next));
+    browserStorage().setItem(key, JSON.stringify(next));
   }
   const others = list.slice(1);
   const mean = others.reduce((v, r) => v + unit(r), 0) / others.length;

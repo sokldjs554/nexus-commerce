@@ -54,7 +54,6 @@ jobs:
           name: web
           path: build
       - name: Publish tested runtime to the Render branch
-        if: hashFiles('demo.py') != ''
         shell: bash
         run: |
           set -euo pipefail
@@ -68,6 +67,8 @@ jobs:
           git read-tree --empty
           git add -- access.py agent.py app.py campaign.py conversation.py demo.py engine.py evaluate.py inputs.py market.py sales.py service.py workflow.py requirements.txt
           git add -- data/{sample.csv,performance.csv,first.json,hybrid.json,observations.json}
+          test -s build/index.html
+          test -s demo.py
           mv dist "$RUNNER_TEMP/old-dist"
           mv build dist
           git add -f -- dist

@@ -1,3 +1,4 @@
+import { browserStorage } from "./storage";
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   History,
@@ -63,7 +64,7 @@ type Signal = {
 type Snapshot = { time: number; turns: Turn[] };
 function stored<T>(key: string, fallback: T): T {
   try {
-    const str = localStorage.getItem(key);
+    const str = browserStorage().getItem(key);
     return str ? JSON.parse(str) : fallback;
   } catch {
     return fallback;
@@ -266,7 +267,7 @@ export function Workspace({
     [creative, mode] = useState(false);
   const [salesRev, salesVersion] = useState<number>();
   const [agent, setAgent] = useState(false);
-  const [withModel, setWithModel] = useState(true);
+  const [withModel, setWithModel] = useState(!identity.demo);
   const abort = useRef<AbortController>();
   const [signals, setSignals] = useState<Signal[]>([]);
   const [previewLimit, preview] = useState(5);
@@ -297,7 +298,7 @@ export function Workspace({
   const [threshold, setThreshold] = useState(() => stored(key + ".growth", 5));
   function remember(next: Snapshot[]) {
     try {
-      localStorage.setItem(notebookKey, JSON.stringify(next));
+      browserStorage().setItem(notebookKey, JSON.stringify(next));
       setSnapshots(next);
       return true;
     } catch {
@@ -307,7 +308,7 @@ export function Workspace({
   }
   const [rules, setRules] = useState<Rule[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(key) || "[]");
+      return JSON.parse(browserStorage().getItem(key) || "[]");
     } catch {
       return [];
     }
@@ -482,6 +483,10 @@ export function Workspace({
               },
               controller.signal,
             );
+        if (identity.demo && r.message.includes("자유 대화")) {
+          r.message =
+            "체험판에서는 리뷰 분석과 업무 맡기기를 사용할 수 있어요. 상품명, 기간, 확인할 문제를 포함해 질문해 주세요.";
+        }
         if (r.sales) salesVersion(r.sales.revision);
         setTurns((ts) => [...ts, { ...r, question, rev }]);
         setText((previous) =>
@@ -526,7 +531,7 @@ export function Workspace({
   }
   function saveRules(next: Rule[]) {
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      browserStorage().setItem(key, JSON.stringify(next));
       setRules(next);
       return true;
     } catch {
@@ -682,15 +687,17 @@ export function Workspace({
             >
               업무 맡기기
             </button>
-            <button
-              disabled={!!waiting}
-              aria-pressed={creative}
-              onClick={() => {
-                switchMode("chat");
-              }}
-            >
-              자유 대화
-            </button>
+            {!identity.demo && (
+              <button
+                disabled={!!waiting}
+                aria-pressed={creative}
+                onClick={() => {
+                  switchMode("chat");
+                }}
+              >
+                자유 대화
+              </button>
+            )}
           </div>
         )}
         <button
@@ -706,15 +713,17 @@ export function Workspace({
   );
   const hint = agent ? (
     <div className="nxPlanOptions">
-      <label>
-        <input
-          type="checkbox"
-          checked={withModel}
-          disabled={!!waiting}
-          onChange={(e) => setWithModel(e.target.checked)}
-        />
-        로컬 AI 계획
-      </label>
+      {!identity.demo && (
+        <label>
+          <input
+            type="checkbox"
+            checked={withModel}
+            disabled={!!waiting}
+            onChange={(e) => setWithModel(e.target.checked)}
+          />
+          로컬 AI 계획
+        </label>
+      )}
       <button
         onClick={() => {
           preview(threshold);
@@ -733,6 +742,8 @@ export function Workspace({
     "기기 내 " +
     s.model +
     "에 최근 대화와 집계, 원문 최대 3건을 보냅니다. 답변은 검토해 주세요."
+  ) : identity.demo ? (
+    "체험판 · 서버에서 규칙으로 분석 · 개인정보 입력 금지"
   ) : (
     "파일의 마지막 날짜 기준 · 규칙으로 집계 · 외부 전송 없음"
   );
@@ -811,6 +822,12 @@ export function Workspace({
           <span>업무 도구</span>
         </button>
       </div>
+      {identity.demo && (
+        <div className="nxDemoNotice">
+          <span>가상 데이터 체험판 · 변경 내용은 임시 저장됩니다.</span>
+          <button onClick={() => setModal("테스트 안내")}>테스트 안내</button>
+        </div>
+      )}
       <div className="nxArea">
         {!full ? (
           <div className="nxLanding">
@@ -859,7 +876,9 @@ export function Workspace({
                 </button>
                 <button className="coQuick" onClick={() => salesPage()}>
                   <FileSpreadsheet />
-                  판매 실적 연결 · 광고비와 반품률 비교
+                  {identity.demo
+                    ? "판매 실적 보기 · 광고비와 반품률 비교"
+                    : "판매 실적 연결 · 광고비와 반품률 비교"}
                   <ArrowUpRight />
                 </button>
                 {signals.length > 0 && canRun && (
@@ -1031,6 +1050,7 @@ export function Workspace({
                     )}
                     {!t.summary &&
                       identity.role !== "viewer" &&
+                      !identity.demo &&
                       t.message.includes("자유 대화") && (
                         <button
                           className="nxRetry"
@@ -1354,7 +1374,7 @@ export function Workspace({
                 className="nxGo"
                 onClick={() => {
                   try {
-                    localStorage.setItem(
+                    browserStorage().setItem(
                       key + ".growth",
                       JSON.stringify(previewLimit),
                     );
@@ -1439,6 +1459,42 @@ export function Workspace({
                 </div>
               ))}
             </>
+          )}
+          {modal === "테스트 안내" && (
+            <div className="nxDemoGuide">
+              <p>
+                생활용품 쇼핑몰 운영 담당자라고 생각하고 아래 세 가지를 해
+                보세요. 약 15분이 걸립니다.
+              </p>
+              <ol>
+                <li>
+                  최근 리뷰에서 급히 확인할 상품과 이유를 찾아 원문을 열어
+                  보세요.
+                </li>
+                <li>
+                  최근 7일 텀블러 포장 파손 리뷰를 찾고, 다른 문제와 함께 포장
+                  불만을 언급한 글까지 포함하면 몇 건인지 확인해 보세요.
+                </li>
+                <li>
+                  같은 근거로 물류팀에 보낼 요청서와 마케팅팀이 피해야 할 표현을
+                  각각 작성해 보세요.
+                </li>
+              </ol>
+              <p>
+                막혔던 곳, 믿기 어려웠던 결과, 바꾸고 싶은 점을 초대한 분에게
+                알려 주세요. 피드백은 자동으로 전송되지 않습니다.
+              </p>
+              <small>
+                가상 자료로 규칙 기반 조사와 초안 작성을 체험합니다. 질문은
+                서버에서 처리합니다. 개인정보는 입력하지 마세요. 같은 브라우저의
+                탭은 작업을 공유합니다. 1시간 미사용 또는 서버 재시작 시 변경
+                내용이 초기화될 수 있습니다. 업로드, 모델 호출, 승인, 외부
+                발송은 사용할 수 없습니다.
+              </small>
+              <button className="nxGo" onClick={close}>
+                체험으로 돌아가기
+              </button>
+            </div>
           )}
           {modal === "업무 도구" && (
             <>

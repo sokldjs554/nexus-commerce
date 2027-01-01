@@ -1,3 +1,4 @@
+import { browserStorage } from "./storage";
 import React, { useMemo, useState, useRef } from "react";
 import {
   ArrowRight,
@@ -102,7 +103,7 @@ function Periods({
 }
 function readPins(key: string): string[] {
   try {
-    const data = JSON.parse(localStorage.getItem(key) ?? "[]");
+    const data = JSON.parse(browserStorage().getItem(key) ?? "[]");
     return Array.isArray(data) ? data.filter((v) => typeof v === "string") : [];
   } catch {
     return [];
@@ -182,7 +183,7 @@ export function Issues({
       ? pins.filter((k) => k !== issue.key)
       : [...pins, issue.key];
     try {
-      localStorage.setItem(storage, JSON.stringify(updated));
+      browserStorage().setItem(storage, JSON.stringify(updated));
       setPins(updated);
       say("");
       if (filter === "관심") backToList();

@@ -1,3 +1,4 @@
+import { browserStorage } from "./storage";
 import React, { useState, useEffect } from "react";
 import {
   GripVertical,
@@ -48,6 +49,7 @@ export type Identity = {
   user: string;
   role: "admin" | "editor" | "viewer";
   team: boolean;
+  demo?: boolean;
 };
 export function Login({
   children,
@@ -62,6 +64,7 @@ export function Login({
       .catch((e) => msg(e.message));
   }, []);
   if (user?.user) {
+    document.documentElement.dataset.demo = user.demo ? "true" : "false";
     document.documentElement.dataset.scope = user.team ? user.user + "." : "";
     return children(user);
   }
@@ -148,7 +151,7 @@ export function Builder({
   const key = document.documentElement.dataset.scope + "nexus.plan." + batch;
   const [flow, set] = useState<Flow>(
     () =>
-      JSON.parse(localStorage.getItem(key) || "null") || {
+      JSON.parse(browserStorage().getItem(key) || "null") || {
         percent: 20,
         count: 5,
         steps: [actions[0]],
@@ -208,7 +211,7 @@ export function Builder({
           반복 불만 감지 <span className="spacer" />
           <button
             onClick={() => {
-              localStorage.setItem(key, JSON.stringify(flow));
+              browserStorage().setItem(key, JSON.stringify(flow));
               msg("이 브라우저에 조건과 작업 순서를 저장했어요.");
             }}
           >

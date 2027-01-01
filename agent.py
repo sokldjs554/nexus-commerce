@@ -366,6 +366,8 @@ def mount(app, db, many):
     def run(batch: int, job: Job, request: Request):
         if request.state.identity["role"] not in ("admin", "editor"):
             raise HTTPException(403, "편집 권한이 필요합니다.")
+        if request.state.identity.get("demo"):
+            job.use_model = False
         rows = reviews(batch)
 
         def check_revision(current):

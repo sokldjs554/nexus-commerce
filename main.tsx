@@ -583,7 +583,12 @@ function App({ identity }: { identity: Identity }) {
               {pages[page]}
               <div className="spacer" />
               <span className="live">
-                <i /> {identity.team ? "팀 모드" : "로컬 실행 중"}
+                <i />{" "}
+                {identity.demo
+                  ? "체험판 · 가상 데이터"
+                  : identity.team
+                    ? "팀 모드"
+                    : "로컬 실행 중"}
               </span>
               <select
                 aria-label="데이터 선택"
@@ -1264,22 +1269,34 @@ function App({ identity }: { identity: Identity }) {
                 <>
                   <div className="panel">
                     <h2>
-                      파일 가져오기 <span className="spacer" />
+                      {identity.demo ? "체험 데이터" : "파일 가져오기"}{" "}
+                      <span className="spacer" />
                       <a className="button" href="/api/sample">
                         <FileDown />
                         예제 CSV
                       </a>
                     </h2>
-                    <p>UTF-8 CSV 또는 XLSX 첫 시트 · 5MB 이하 · 최대 5,000행</p>
-                    <article>
-                      리뷰ID　 /　 날짜 (YYYY-MM-DD)　 /　 상품명　 /　 별점
-                      (1~5)　 /　 리뷰
-                    </article>
-                    <p>
-                      업로드한 데이터는 이 컴퓨터의 SQLite에 남습니다.
-                      전화번호와 이메일을 일부 가리지만 모든 개인정보를 찾을
-                      수는 없습니다. 익명화한 자료만 사용하세요.
-                    </p>
+                    {identity.demo ? (
+                      <p>
+                        체험판에서는 제공된 가상 자료만 사용합니다. 직접 파일
+                        업로드, 외부 모델 사용 및 최종 승인은 지원하지 않습니다.
+                      </p>
+                    ) : (
+                      <>
+                        <p>
+                          UTF-8 CSV 또는 XLSX 첫 시트 · 5MB 이하 · 최대 5,000행
+                        </p>
+                        <article>
+                          리뷰ID　 /　 날짜 (YYYY-MM-DD)　 /　 상품명　 /　 별점
+                          (1~5)　 /　 리뷰
+                        </article>
+                        <p>
+                          업로드한 데이터는 이 컴퓨터의 SQLite에 남습니다.
+                          전화번호와 이메일을 일부 가리지만 모든 개인정보를 찾을
+                          수는 없습니다. 익명화한 자료만 사용하세요.
+                        </p>
+                      </>
+                    )}
                   </div>
                   <div className="panel">
                     <h2>{s.batch.name}</h2>분류 {fmt(s.reviews.length)}건　제외{" "}
@@ -1338,7 +1355,7 @@ function App({ identity }: { identity: Identity }) {
                 </div>
                 <p>{r.rev ? "검토 완료" : r.reason || "규칙으로 분류됨"}</p>
                 <button
-                  disabled={identity.role === "viewer"}
+                  disabled={identity.demo || identity.role === "viewer"}
                   onClick={() =>
                     action("로컬 모델에 분류 요청 중", async () => {
                       const a = await api("suggest/" + r.id, {});
@@ -1347,7 +1364,9 @@ function App({ identity }: { identity: Identity }) {
                   }
                 >
                   <Sparkles />
-                  AI 의견 받기
+                  {identity.demo
+                    ? "AI 의견은 로컬 버전에서 제공"
+                    : "AI 의견 받기"}
                 </button>
                 {hint && <article>모델 제안　{hint}</article>}
                 <h3>담당자 검토</h3>
@@ -1402,7 +1421,9 @@ function App({ identity }: { identity: Identity }) {
                       }}
                     >
                       <option value="template">규칙 템플릿</option>
-                      <option value="local">로컬 AI · {s.model}</option>
+                      <option disabled={identity.demo} value="local">
+                        로컬 AI · {s.model}
+                      </option>
                       <option disabled={!admin || !s.cloud} value="cloud">
                         Claude · {s.cloud ? "유료 API" : "연결 안 됨"}
                       </option>
