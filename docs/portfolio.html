@@ -1,0 +1,45 @@
+<!doctype html><html lang="ko"><meta charset="UTF-8"><title>NEXUS Commerce | 커머스 업무 자동화 프로젝트</title>
+<style>
+@page{size:297mm 210mm;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact}body{margin:0;font:16px/1.65 -apple-system,"Apple SD Gothic Neo",sans-serif;color:#162639;background:#e5eaf1}section{width:297mm;height:210mm;padding:14mm 16mm;position:relative;break-after:page;background:#f6f8fb;overflow:hidden}section:last-child{break-after:auto}section:first-child{background:#102036;color:white}header,footer{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;letter-spacing:1.5px;color:#087961}footer{position:absolute;bottom:10mm;left:16mm;right:16mm;color:#68788d;font-size:11px}section:first-child header,section:first-child b{color:#62e0be}section:first-child footer{color:#a9b8cd}h1{font-size:41px;line-height:1.33;letter-spacing:-2px;margin:26px 0 12px}h2{font-size:26px;margin:0 0 10px}p{margin:5px 0 18px;color:#52647c;word-break:keep-all}section:first-child p{color:#c9d4e5}article{display:grid;grid-template-columns:1.9fr 1fr;gap:26px;align-items:center;margin-top:27px}img{width:100%;border-radius:12px;border:1px solid #2b415126}b{color:#007f69}strong{font:bold 34px Arial;display:block;letter-spacing:-1px;margin-bottom:5px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}aside{background:white;border:1px solid #d7e1ea;padding:19px;border-radius:12px}table{border-collapse:collapse;width:100%;text-align:left;background:white;margin:22px 0}th,td{padding:12px 18px;border-bottom:1px solid #dce4ec}th{background:#1a3048;color:white}small{color:#637388}hr{border:0;border-bottom:1px solid #d6e0ea;margin:20px 0}
+section:nth-of-type(3) th,section:nth-of-type(3) td{padding:9px 18px}
+section:nth-of-type(3) .tiles{margin:12px 0}
+section:nth-of-type(4) article{margin-top:16px;grid-template-columns:1.65fr 1fr}
+section:nth-of-type(4) p{font-size:15px;line-height:1.55;margin:4px 0 12px}
+section:nth-of-type(4) hr{margin:12px 0}
+section:nth-of-type(5) p{font-size:15px;line-height:1.55;margin:4px 0 12px}section:nth-of-type(5) hr{margin:12px 0}
+article img{max-height:410px;object-fit:contain;width:auto;max-width:100%;justify-self:center}section:nth-of-type(4) article img{max-height:385px}section:nth-of-type(2) article img{max-height:345px}</style>
+<section><header>NEXUS　 /　 COMMERCE <span>AI BUILDER　 ·　 PROJECT 01</span></header>
+<h1>고객 리뷰 1,000건에서<br>오늘 먼저 볼 문제를 찾는 법</h1>
+<p>가상 생활용품 브랜드의 리뷰 분류, 이상 신호 검토, 담당자 승인까지 연결한 로컬 웹 서비스</p>
+<article><img src="focus-dashboard.png"><div><b>01　운영 병목</b><p>리뷰를 한 줄씩 읽으면 반복 불만의 증가를 놓치고, 별점만 보면 안전 문제를 놓칠 수 있습니다.</p><b>02　해결 가설</b><p>안전 표현과 판단이 애매한 리뷰를 먼저 보여주면 검토자의 시간을 더 중요한 사례에 쓸 수 있습니다.</p><b>03　구현 범위</b><p>React · TypeScript · FastAPI · SQLite · Ollama 기반으로 데이터 입력부터 승인본 출력까지 구현했습니다.</p></div></article>
+<footer>NEXUS Commerce　 /　 리뷰 기반 업무 자동화 <span>01　 /　 05</span></footer></section>
+<section><header>NEXUS　 /　 OPERATIONS <span>01　업무 설계</span></header><h1>불만 건수와 비율을 함께 확인합니다</h1>
+<p>가상 데이터의 마지막 7일과 직전 7일을 비교했습니다. 한 건에는 주된 문제 하나를 부여합니다.</p>
+<div class="tiles"><aside><strong>544</strong>최근 7일 리뷰 · 직전 456건</aside><aside><strong>135 / 544</strong>불만으로 분류한 리뷰 24.8%</aside><aside><strong>66</strong>우선 검토 후보 · 안전 신호 1건 포함</aside></div>
+<article style="grid-template-columns:1.12fr 1fr"><img src="focus-review.png"><div><b>상품 단위　 /　 텀블러 포장 문제</b><p>포장 파손 분류가 1/105건에서 28/132건으로 증가했습니다. 박스 규격과 완충재 점검을 요청하되, 원인은 실물 확인 전까지 단정하지 않습니다.</p><b>리뷰 단위　 /　 머그 손잡이 파손</b><p>부상과 응대 불만을 함께 언급한 리뷰를 먼저 노출합니다. 분류 사유를 저장해야 다음 단계로 넘어갑니다.</p><b>출력 통제</b><p>근거를 다시 검토하면 과거 승인본은 내보내기에서 제외됩니다. 외부 발송은 하지 않습니다.</p></div></article>
+<footer>가상 시나리오　 /　 2026.12.18 – 12.31 <span>02　 /　 05</span></footer></section>
+<section><header>NEXUS　 /　 EXPERIMENT <span>02　모델 평가</span></header><h1>출력 오류를 없애도 정답은 늘지 않았습니다</h1>
+<p>7개 유형별 4건씩 수기로 정답을 붙였습니다. 검토 대상 10건에만 Qwen 2.5 1.5B를 호출했습니다.</p>
+<table><tr><th>방법</th><th>정답</th><th>정확도</th><th>Macro F1</th><th>모델 실패·대체</th></tr>
+<tr><td>단순 키워드</td><td>10 / 28</td><td>35.7%</td><td>0.329</td><td>호출 없음</td></tr>
+<tr><td><b>문맥 규칙 · 기본 채택</b></td><td>25 / 28</td><td>89.3%</td><td>0.895</td><td>호출 없음</td></tr>
+<tr><td>규칙 + 모델 · 단일 번호</td><td>24 / 28</td><td>85.7%</td><td id="old">0.852</td><td>7 / 10</td></tr>
+<tr><td>규칙 + 모델 · JSON</td><td>24 / 28</td><td>85.7%</td><td>0.852</td><td>0 / 10</td></tr></table>
+<div class="tiles" style="grid-template-columns:1fr 1fr"><aside><b>개선한 사례</b><p>“교환 문의 일주일째 무응답”</p>규칙은 기간 표현을 배송 지연으로 해석했지만 모델은 고객 응대 문제를 골랐습니다.</aside><aside><b>악화한 사례</b><p>“가장자리 마감에 손을 베였어요”</p>규칙의 상품 불량을 모델이 포장 파손으로 바꿨습니다. 부상 경고는 별도 규칙으로 유지합니다.</aside></div>
+<small>동일 개발 예시를 두 번 사용했습니다. 실제 쇼핑몰 정확도나 독립 검증 성능으로 일반화할 수 없습니다.<br>실험 원본은 data/first.json과 data/hybrid.json에 있습니다. 모델 실패 시 규칙 예측으로 평가했습니다.</small>
+<footer>실험 결정　 /　 규칙으로 분류하고 모델은 요청 시 보조 의견 제공 <span>03　 /　 05</span></footer></section>
+<section><header>NEXUS　 /　 DELIVERY <span>03　실행 및 운영</span></header><h1>실제 도입 전에 무엇을 더 검증할까?</h1>
+<p>클릭 수보다 담당자의 판단 시간과 놓치는 문제를 같이 측정합니다.</p>
+<article><img src="focus-evaluation.png"><div><b>①　검토 시간 측정</b><p>유형별 서로 다른 예시를 하나씩 뽑아 직접 분류와 규칙 보조를 7건씩 진행합니다. 순서는 무작위입니다.</p><b>②　비용과 품질 판단</b><p>이 Mac에서 CS 답변 한 건에 약 109초가 걸렸습니다. 템플릿과 유사한 결과여서 기본 경로에 모델 호출을 넣지 않았습니다.</p><b>③　실무 전환 조건</b><p>익명화한 실제 리뷰로 새 평가 세트를 만들고 검토자별 시간, 오분류, 안전 신호 누락을 함께 비교합니다.</p></div></article>
+<hr><b>시연 순서</b><p>운영 대시보드 → 안전 신호 원문 검토 → 수정 사유 저장 → 개선 요청 생성 → 문구 확인 및 승인 → CSV</p>
+<footer>로컬 PoC · 역할별 접근 제어　 /　 실제 업무 시간 절감률 미측정 <span>04　 /　 05</span></footer></section>
+<section><header>NEXUS　 /　 WORKFLOW <span>04　운영 자동화</span></header>
+<h1>반복 작업은 묶고, 승인은 사람이 합니다</h1>
+<p>같은 리뷰에서 여러 팀의 작업이 생길 때 필요한 초안만 골라 한 번에 생성합니다.</p>
+<article style="grid-template-columns:1.7fr 1fr;margin-top:18px"><img src="focus-workflow.png"><div>
+<b>조건과 순서를 직접 설정</b><p>불만 비율과 절대 건수를 함께 사용합니다. 템플릿을 추가하고 순서를 바꾼 뒤 대상 상품과 대표 원문을 확인합니다.</p>
+<b>중복과 변경에 대응</b><p>같은 리뷰 버전과 유형의 기존 초안은 건너뜁니다. 미리 본 근거가 바뀌면 재확인 전까지 실행을 중단합니다.</p>
+<b>역할별 책임 분리</b><p>팀 모드에서 편집자는 검토와 초안 작성, 관리자는 승인과 내보내기를 담당합니다. 작업 요청과 결과 코드를 기록합니다.</p></div></article>
+<hr><b>시장 조사도 근거 중심으로</b><p>국내 판매처의 보온 머그컵 2종에서 일반가와 회원가를 구분하고 100mL당 가격을 계산합니다. 판매처 링크와 조회 시각을 보존해 직접 대조할 수 있습니다.</p>
+<footer>IKEA 코리아 공개 상품 페이지　 /　 50497272 · 40511527 <span>05　 /　 05</span></footer></section></html>

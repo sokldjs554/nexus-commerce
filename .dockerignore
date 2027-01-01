@@ -1,0 +1,15 @@
+*
+!requirements.txt
+!app.py
+!inputs.py
+!engine.py
+!evaluate.py
+!data/sample.csv
+!data/*.json
+!dist/**
+
+!workflow.py
+!service.py
+!market.py
+!access.py
+!campaign.py

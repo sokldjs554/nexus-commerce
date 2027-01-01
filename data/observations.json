@@ -1,0 +1,48 @@
+{
+  "at": "2026-12-31T17:43:49.972124+00:00",
+  "items": [
+    {
+      "title": "UNDERSÖKA 운데르쇠카 휴대용 보온 머그컵, 블랙, 0.4 l",
+      "url": "https://www.ikea.com/kr/ko/p/undersoeka-insulated-travel-mug-black-50497272/",
+      "ml": 400,
+      "prices": [
+        {
+          "price": 12600,
+          "unit": 3150,
+          "until": "2027-02-16",
+          "since": "2026-12-31",
+          "type": "IKEA Family"
+        },
+        {
+          "price": 14900,
+          "unit": 3725,
+          "until": "",
+          "since": "",
+          "type": "일반"
+        }
+      ]
+    },
+    {
+      "title": "ENVÄLDIG 엔벨디그 휴대용 보온 머그컵, 스테인리스/블랙, 35 cl",
+      "url": "https://www.ikea.com/kr/ko/p/envaeldig-insulated-travel-mug-stainless-steel-black-40511527/",
+      "ml": 350,
+      "prices": [
+        {
+          "price": 8400,
+          "unit": 2400,
+          "until": "2027-02-16",
+          "since": "2026-12-31",
+          "type": "IKEA Family"
+        },
+        {
+          "price": 9900,
+          "unit": 2829,
+          "until": "",
+          "since": "",
+          "type": "일반"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

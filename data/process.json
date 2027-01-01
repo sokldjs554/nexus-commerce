@@ -1,0 +1,65 @@
+{
+  "config": {
+    "steps": [
+      "CS 답변",
+      "개선 요청"
+    ],
+    "days": 7,
+    "count": 5,
+    "percent": 20
+  },
+  "targets": [
+    {
+      "product": "데일리 보온 텀블러 600ml",
+      "total": 132,
+      "n": 57,
+      "label": "포장 파손",
+      "hits": 28,
+      "review": 998,
+      "rev": 0,
+      "rid": "R0998"
+    },
+    {
+      "product": "클라우드 코튼 타월",
+      "total": 75,
+      "n": 18,
+      "label": "배송 지연",
+      "hits": 8,
+      "review": 969,
+      "rev": 0,
+      "rid": "R0969"
+    },
+    {
+      "product": "리프 캔버스백",
+      "total": 41,
+      "n": 10,
+      "label": "배송 지연",
+      "hits": 4,
+      "review": 867,
+      "rev": 0,
+      "rid": "R0867"
+    },
+    {
+      "product": "오트밀 그릇",
+      "total": 18,
+      "n": 5,
+      "label": "배송 지연",
+      "hits": 2,
+      "review": 735,
+      "rev": 0,
+      "rid": "R0735"
+    }
+  ],
+  "individual": 8,
+  "grouped": 2,
+  "matched": 8,
+  "approved": 0,
+  "first": {
+    "created": 8,
+    "skipped": 0
+  },
+  "repeated": {
+    "created": 0,
+    "skipped": 8
+  }
+}
