@@ -1,0 +1,82 @@
+name: NEXUS demo
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.x'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node --experimental-strip-types --test tests/analytics.test.mjs
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: web
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: nexus-demo-publish
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: build
+      - name: Publish tested runtime to the Render branch
+        if: hashFiles('demo.py') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "Superseded by a newer main commit"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/demo.index"
+          git read-tree --empty
+          git add -- access.py agent.py app.py campaign.py conversation.py demo.py engine.py evaluate.py inputs.py market.py sales.py service.py workflow.py requirements.txt
+          git add -- data/{sample.csv,performance.csv,first.json,hybrid.json,observations.json}
+          mv dist "$RUNNER_TEMP/old-dist"
+          mv build dist
+          git add -f -- dist
+          echo "$GITHUB_SHA" > RELEASE
+          git add -- RELEASE
+          parents=()
+          if git rev-parse --verify --quiet origin/nexus-demo; then
+            parents=(-p origin/nexus-demo)
+          fi
+          release=$(git commit-tree "$(git write-tree)" "${parents[@]}" -m "Deploy NEXUS $GITHUB_SHA")
+          git push origin "$release:refs/heads/nexus-demo"
+          echo "Published $release from $GITHUB_SHA to nexus-demo" >> "$GITHUB_STEP_SUMMARY"
