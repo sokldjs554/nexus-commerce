@@ -10,7 +10,8 @@ from pydantic import BaseModel, Field, ConfigDict
 import engine
 
 UNRECOGNIZED = "파일에서 살펴볼 상품이나 주제를 골라 주세요. 따옴표로 ‘선물’처럼 원문을 검색할 수도 있어요. 아이디어를 주고받거나 문장을 다듬으려면 입력창에서 ‘자유 대화’를 선택하세요."
-TOPICS = engine.LABELS + ["안전 신호", "검토 대기", "불만", "전체 리뷰"]
+BOTH = "포장과 배송 지연 동시 언급"
+TOPICS = engine.LABELS + ["안전 신호", "검토 대기", "불만", "전체 리뷰", BOTH]
 PATTERNS = [
     "배송|지연|발송",
     "포장|박스|완충|상자",
@@ -68,6 +69,8 @@ class Query(BaseModel):
 
 
 def has_topic(row, topic, broad):
+    if topic == BOTH:
+        return has_topic(row, "포장 파손", True) and has_topic(row, "배송 지연", True)
     if topic == "전체 리뷰":
         return True
     if topic == "검토 대기":
@@ -133,6 +136,7 @@ def boundary(q):
 
 
 def interpret(q, s, products):
+    original = s.topic
     compact = re.sub(r"\s+", "", q)
     if re.fullmatch(
         r"(안녕(하세요|하십니까)?|반가워|hi|hello|도움말|뭐할수있어)[?!.~]*", compact
@@ -256,6 +260,26 @@ def interpret(q, s, products):
     ):
         s.topic = "전체 리뷰"
         changed = True
+    # "포함" expands the search. "둘 다" requires a match in the same review.
+    topics = {i for _, i in hits}
+    pair = (
+        {0, 1} <= topics
+        or (original in ("포장 파손", BOTH) and 0 in topics)
+        or (original == "배송 지연" and 1 in topics)
+    )
+    if pair and (
+        re.search("둘다|두가지모두|둘모두|동시|모두언급", compact)
+        or (re.search("같이|함께", compact) and not re.search("포함|넣어", compact))
+    ):
+        s.topic = BOTH
+        s.broad = False
+    if (
+        original == BOTH
+        and not topics
+        and re.search("주분류|대표분류|관련언급포함", compact)
+    ):
+        s.topic = "포장 파손"
+        changed = True
     if re.search("세개|세가지|3개|3가지", compact):
         s.top = 3
     elif re.search("두개|두가지|2개|2가지", compact):
@@ -272,7 +296,74 @@ def ratio(n, base):
     return f"{n}/{base}건 ({100*n/base:.1f}%)" if base else "자료 없음"
 
 
-def documents(s, rows, summary, action):
+PACKING = {
+    "찢어짐": r"찢어|찢긴",
+    "눌림·찌그러짐": r"눌려|눌렸|구겨|찌그러",
+    "내부 움직임": r"움직|흔들",
+    "선물": r"선물",
+}
+
+
+def packing_evidence(rows):
+    """Overlapping clues within the current query, never an order damage rate."""
+    groups = {
+        key: [r for r in rows if re.search(pattern, r["text"])]
+        for key, pattern in PACKING.items()
+    }
+    groups["배송 지연"] = [r for r in rows if has_topic(r, "배송 지연", True)]
+    return groups
+
+
+def packing_doc(kind, s, rows, summary, groups):
+    logistics = kind == "물류 요청서"
+    examples = []
+    if logistics:
+        # Prefer evidence useful for both packing and handoff checks, then newest.
+        delivery = {r["id"] for r in groups["배송 지연"]}
+        for label in ("찢어짐", "내부 움직임", "눌림·찌그러짐"):
+            for r in sorted(groups[label], key=lambda row: row["id"] not in delivery):
+                if r not in examples:
+                    examples.append(r)
+                    break
+            if len(examples) == 2:
+                break
+    else:
+        examples = groups["선물"][:2]
+    examples = examples or rows[:2]
+    body = [
+        summary,
+        "이 중 배송 지연도 언급한 리뷰 "
+        + str(len(groups["배송 지연"]))
+        + "건 · 주문 파손률로 해석할 수 없습니다.",
+    ]
+    for r in examples:
+        snippet = r["text"][:90] + ("…" if len(r["text"]) > 90 else "")
+        body.append(f'{r["rid"]}　“{snippet}”')
+    if logistics:
+        body.append(NEXT[1])
+        if groups["배송 지연"]:
+            body.append(
+                "배송 지연은 택배사 인계 시각과 배송 이력을 별도로 대조해 주세요."
+            )
+        body.append(
+            "확인된 사실과 추가 조사 항목을 나눠 담당자, 포장 시험 결과와 다음 점검일을 회신해 주세요."
+        )
+    else:
+        body.append(
+            "포장 시험 결과 확인 전 보류　‘파손 걱정 제로’, ‘포장 개선 완료’"
+            + (", ‘선물용 완벽 포장’" if groups["선물"] else "")
+        )
+        if s.product:
+            body.append("대체 문구　" + s.product + " · 상품명만 표기")
+    return dict(
+        title=kind,
+        body="\n".join(body),
+        source="근거 예시　" + ", ".join(r["rid"] for r in examples),
+        references=[r["id"] for r in examples],
+    )
+
+
+def documents(s, rows, summary, action, packing=None):
     if not rows:
         return []
     example = rows[0]
@@ -293,14 +384,18 @@ def documents(s, rows, summary, action):
         "광고 문구": engine.draft(example, "광고 문구"),
     }
     return [
-        dict(
-            title=k,
-            body=content[k],
-            source=(
-                "근거 ID　" + example["rid"] + " · " + example["product"]
-                if k in KINDS[-2:]
-                else source
-            ),
+        (
+            packing_doc(k, s, rows, summary, packing)
+            if packing and k in KINDS[:2]
+            else dict(
+                title=k,
+                body=content[k],
+                source=(
+                    "근거 ID　" + example["rid"] + " · " + example["product"]
+                    if k in KINDS[-2:]
+                    else source
+                ),
+            )
         )
         for k in s.docs
     ]
@@ -408,6 +503,9 @@ def answer(query, rows):
         summary += " · 일부 날짜만 기록됨"
     if excluded:
         summary += f"\n원문 {len(excluded)}건 제외 설정"
+    packing = packing_evidence(hits) if s.topic in ("포장 파손", BOTH) else None
+    if packing and s.broad:
+        summary += f"\n포장 주 분류 {len(primary)}건 + 추가 후보 {len(extra)}건"
     if query.creative:
         try:
             response = creative(query, summary, hits)
@@ -467,6 +565,12 @@ def answer(query, rows):
             else "고객의 원문을 살펴보고 확인할 사항을 기록해 주세요."
         )
     )
+    if s.topic == BOTH:
+        action = "한 리뷰에 포장 문제와 배송 지연이 모두 있는 경우만 모았어요."
+    if s.topic == "안전 신호" and alerts:
+        action = "리뷰의 안전 관련 표현을 먼저 확인하세요. 주 분류와 별개로 표시합니다."
+        if any(re.search("교환|문의|답이 없|무응답", r["text"]) for r in alerts):
+            action += " 교환·문의 이력과 답변 시각은 상담 기록에서 별도로 확인하세요."
     extra_ids = {x["id"] for x in extra}
     link = extra + [r for r in hits if r["id"] not in extra_ids]
     if not hits:
@@ -503,5 +607,6 @@ def answer(query, rows):
         extra=[r["id"] for r in extra],
         prior=[r["id"] for r in then],
         tasks=tasks[: s.top] if s.topic == "불만" else [],
-        documents=documents(s, link, summary, action),
+        documents=documents(s, link, summary, action, packing),
+        clues={k: len(v) for k, v in packing.items()} if packing is not None else None,
     )
