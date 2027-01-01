@@ -238,3 +238,47 @@ class Chat(unittest.TestCase):
         self.assertEqual(agent["ids"], self.ask(q)["ids"])
         for d in agent["documents"]:
             self.assertTrue(set(d["references"]) <= set(agent["ids"]))
+
+    def test_joint_search_variants_match_the_same_source_reviews(self):
+        # Derive the expected fixture IDs from raw text, independent of the classifier.
+        rows = self.client.get("/api/state").json()["reviews"]
+        expected = {
+            row["id"]
+            for row in rows
+            if "텀블러" in row["product"]
+            and row["dt"] >= "2026-12-25"
+            and "배송도 늦었어요" in row["text"]
+            and any(word in row["text"] for word in ("박스", "상자", "포장"))
+        }
+        self.assertEqual(len(expected), 11)
+        for question in (
+            "배송과 포장 둘 다 언급한 리뷰만 보여줘",
+            "포장과 배송 지연이 함께 나온 글만",
+            "포장과 배송 지연이 모두 있는 글만 보여줘",
+            "배송도 늦고 포장도 불량인 리뷰만 보여줘",
+            "포장도 부실하고 배송도 늦은 글만",
+        ):
+            with self.subTest(question=question):
+                self.scope = {}
+                result = self.ask("최근 7일 텀블러 " + question)
+                self.assertEqual(set(result["ids"]), expected)
+                self.assertEqual((result["count"], result["total"]), (11, 132))
+
+    def test_inclusive_packing_question_preserves_the_wider_set(self):
+        expected = self.ask("텀블러 포장 관련 언급 포함")
+        for question in (
+            "배송이 늦었다는 후기도 포함하면 포장 불만은 몇 건일까?",
+            "배송도 늦었다는 리뷰까지 넣으면 포장 문제는 몇 건일까?",
+            "배송과 섞인 포장 언급도 포함해 줘",
+        ):
+            with self.subTest(question=question):
+                self.scope = {}
+                result = self.ask("텀블러 " + question)
+                self.assertEqual(set(result["ids"]), set(expected["ids"]))
+                self.assertEqual(len(result["extra"]), 17)
+
+    def test_both_documents_does_not_mean_both_complaints(self):
+        self.ask("텀블러 포장 관련 언급 포함")
+        docs = self.ask("물류와 마케팅 문서 둘 다 만들어줘")
+        self.assertEqual(docs["count"], 45)
+        self.assertEqual(len(docs["documents"]), 2)

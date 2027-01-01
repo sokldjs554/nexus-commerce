@@ -260,19 +260,44 @@ def interpret(q, s, products):
     ):
         s.topic = "전체 리뷰"
         changed = True
-    # "포함" expands the search. "둘 다" requires a match in the same review.
+    # Keep the document request separate from the review filter. In particular,
+    # "both" may refer to two drafts rather than two complaints in the same text.
     topics = {i for _, i in hits}
+    has_pair = {0, 1} <= topics
     pair = (
-        {0, 1} <= topics
+        has_pair
         or (original in ("포장 파손", BOTH) and 0 in topics)
         or (original == "배송 지연" and 1 in topics)
     )
-    if pair and (
-        re.search("둘다|두가지모두|둘모두|동시|모두언급", compact)
-        or (re.search("같이|함께", compact) and not re.search("포함|넣어", compact))
-    ):
-        s.topic = BOTH
-        s.broad = False
+    if pair:
+        intent = re.sub(
+            r"(?:물류|마케팅|문서|초안|요청서|메모)[가-힣·,]{0,12}?(?:둘다|모두|함께|같이)",
+            "",
+            compact,
+        )
+        narrow = re.search(
+            r"둘다|두가지모두|둘모두|동시|모두(?:언급|있|나오|나온|들어|포함|해당|적힌)",
+            intent,
+        )
+        expand = re.search(r"포함|넣어|넣으|합치|더하|더해", intent)
+        paired_wording = "배송도" in intent and "포장도" in intent
+        if narrow or (
+            not expand and (paired_wording or re.search("같이|함께", intent))
+        ):
+            s.topic = BOTH
+            s.broad = False
+        elif (
+            expand
+            and not re.search("주분류|대표분류", intent)
+            and (
+                re.search(
+                    r"배송.{0,30}(?:포함|넣어|넣으|합치|더하|더해).{0,12}포장", intent
+                )
+                or (original == "포장 파손" and 0 in topics and 1 not in topics)
+            )
+        ):
+            s.topic = "포장 파손"
+            s.broad = True
     if (
         original == BOTH
         and not topics
