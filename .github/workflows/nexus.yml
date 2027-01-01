@@ -76,6 +76,11 @@ jobs:
           git add -- RELEASE
           parents=()
           if git rev-parse --verify --quiet origin/nexus-demo; then
+            # Preserve active trial sessions for docs, test and offline-only changes.
+            if git diff --cached --quiet origin/nexus-demo -- . ':(exclude)RELEASE'; then
+              echo "Unchanged demo runtime, keeping current deployment" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             parents=(-p origin/nexus-demo)
           fi
           release=$(git commit-tree "$(git write-tree)" "${parents[@]}" -m "Deploy NEXUS $GITHUB_SHA")

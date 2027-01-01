@@ -181,3 +181,39 @@ class AgentTests(unittest.TestCase):
             self.assertEqual(manual[key], delegated[key], key)
         self.assertEqual(len(delegated["documents"]), 2)
         self.assertEqual(len(delegated["ids"]), 45)
+
+    def test_frequency_and_growth_diverge(self):
+        # A high-volume issue, a fast-growing one, and a sparse 100% spike.
+        rows = []
+        for product, total, prior, now in [
+            ("가방", 20, 9, 10),
+            ("접시", 20, 1, 6),
+            ("컵", 19, 0, 19),
+        ]:
+            for day, n in [("2026-12-24", prior), ("2026-12-31", now)]:
+                for i in range(total):
+                    text = "배송이 늦어요" if i < n else "잘 받았어요"
+                    rows.append([str(len(rows)), day, product, 2 if i < n else 5, text])
+        with self.app.db() as conn:
+            batch = self.app.add(conn, "우선순위", rows, [])
+
+        def run(question):
+            return (
+                self.c.post(
+                    f"/api/agent/{batch}",
+                    json=dict(question=question, revision=0, use_model=False),
+                )
+                .raise_for_status()
+                .json()
+            )
+
+        by_count = run("가장 많이 반복된 불만 조사만")
+        by_growth = run("최근 7일 급증한 불만 조사만")
+        self.assertEqual((by_count["scope"]["product"], by_count["count"]), ("컵", 19))
+        self.assertEqual(
+            (by_growth["scope"]["product"], by_growth["count"]), ("접시", 6)
+        )
+        changes = self.c.get(f"/api/signals/{batch}").json()["changes"]
+        self.assertEqual([p["product"] for p in changes], ["접시", "가방"])
+        self.assertAlmostEqual(changes[0]["delta"], 25)
+        self.assertAlmostEqual(changes[1]["delta"], 5)
