@@ -12,6 +12,7 @@ data/*
 !data/process.json
 !data/rules.json
 !data/sample.csv
+!data/performance.csv
 
 *.private
 dist-*/

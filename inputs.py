@@ -1,4 +1,4 @@
-import random, csv, io, zipfile
+import re, random, csv, io, zipfile
 from datetime import date, datetime, timedelta
 from engine import mask
 from openpyxl import load_workbook
@@ -92,9 +92,15 @@ def sample():
     return rows
 
 
-def cells(data, xlsx):
+def cells(data, xlsx, flexible=False):
     if not xlsx:
-        yield from csv.reader(io.StringIO(data.decode("utf-8-sig")))
+        try:
+            content = data.decode("utf-8-sig")
+        except UnicodeError:
+            if not flexible:
+                raise
+            content = data.decode("cp949")
+        yield from csv.reader(io.StringIO(content))
         return
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         if (
@@ -106,15 +112,79 @@ def cells(data, xlsx):
     try:
         if not wb.worksheets:
             raise ValueError("워크시트가 없습니다.")
-        yield from wb.worksheets[0].iter_rows(values_only=True, max_col=5)
+        yield from wb.worksheets[0].iter_rows(
+            values_only=True, max_col=65 if flexible else 5
+        )
     finally:
         wb.close()
 
 
-def parse(data, xlsx=False):
-    rows = iter(cells(data, xlsx))
-    if list(next(rows, [])) != HEADER:
-        raise ValueError("열 순서를 확인하세요. " + ", ".join(HEADER))
+ALIASES = [
+    ("id", "리뷰번호", "후기번호", "후기id", "reviewid", "리뷰id", "번호"),
+    (
+        "날짜",
+        "등록일",
+        "작성일",
+        "작성일자",
+        "구매일",
+        "date",
+        "작성일시",
+        "리뷰작성일",
+        "createdat",
+        "reviewdate",
+    ),
+    ("상품", "제품", "품목", "상품명", "제품명", "product", "productname", "sku"),
+    ("별점", "평점", "점수", "만족도", "stars", "rating", "score"),
+    (
+        "리뷰",
+        "내용",
+        "본문",
+        "후기",
+        "리뷰내용",
+        "후기내용",
+        "리뷰본문",
+        "구매후기",
+        "review",
+        "comment",
+        "text",
+        "reviewtext",
+    ),
+]
+
+
+def inspect_columns(data, xlsx):
+    rows = cells(data, xlsx, True)
+    try:
+        names = list(next(rows, []))
+    finally:
+        rows.close()
+    while names and names[-1] is None:
+        names.pop()
+    if not names or len(names) > 64:
+        raise ValueError("첫 줄에 열 이름이 필요합니다. 최대 64열까지 지원합니다.")
+    names = [str(n or "")[:80] for n in names]
+    keys = [re.sub(r"[\s_-]", "", n.lower()) for n in names]
+
+    def guess(aliases):
+        matches = [i for i, k in enumerate(keys) if k in aliases]
+        return matches[0] if len(matches) == 1 else -1
+
+    return dict(columns=names, fields=HEADER, mapping=[guess(x) for x in ALIASES])
+
+
+def parse(data, xlsx=False, mapping=None):
+    rows = iter(cells(data, xlsx, mapping is not None))
+    header = list(next(rows, []))
+    if mapping is None:
+        if header != HEADER:
+            raise ValueError("열 순서를 확인하세요. " + ", ".join(HEADER))
+    elif (
+        len(mapping) != 5
+        or len(set(mapping)) != 5
+        or min(mapping) < 0
+        or max(mapping) >= min(len(header), 64)
+    ):
+        raise ValueError("다섯 항목에 서로 다른 열을 연결하세요.")
     result = []
     errors = []
     ids = set()
@@ -122,6 +192,10 @@ def parse(data, xlsx=False):
         if i > 5001:
             raise ValueError("최대 5,000행까지 지원합니다.")
         try:
+            if mapping is not None:
+                if max(mapping) >= len(row):
+                    raise ValueError("열 개수 오류")
+                row = [row[j] for j in mapping]
             if len(row) != 5:
                 raise ValueError("열 개수 오류")
             rid, dt, p, n, t = [str(x if x is not None else "").strip() for x in row]
@@ -131,6 +205,9 @@ def parse(data, xlsx=False):
                 raise ValueError("중복 ID")
             if len(t) > 1500 or len(p) > 80 or len(rid) > 64:
                 raise ValueError("길이 초과")
+            if mapping is not None:
+                dt = re.sub(r"[./]", "-", dt.split(" ")[0].split("T")[0].rstrip("."))
+                n = re.sub(r"(?:\.0|점)$", "", n)
             if n not in "1 2 3 4 5".split():
                 raise ValueError("별점 오류")
             try:

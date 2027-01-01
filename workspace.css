@@ -1,0 +1,777 @@
+.nxRoom,
+.nxDialog {
+  --quiet: #697079;
+  --tone: #254eb4;
+  --rule: #e4e6e7;
+  color: #23272c;
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.026em;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.nxRoom {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #fcfcfb;
+}
+.nxRoom button,
+.nxDialog button {
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
+  line-height: 1.5;
+}
+.nxRoom button:hover,
+.nxDialog button:hover {
+  background: #edf0f3;
+}
+.nxRoom small,
+.nxDialog small {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.nxTop,
+.nxWord,
+.nxControls,
+.nxLine,
+.nxActions,
+.nxTabs,
+.nxShortcuts,
+.nxForms {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.nxTop {
+  height: 74px;
+  flex: none;
+  padding: 0 clamp(18px, 3vw, 54px);
+}
+.nxWord {
+  font: 800 19px Arial;
+  letter-spacing: 0.025em;
+  padding-right: 19px;
+  margin-right: 5px;
+  border-right: 1px solid #d6d7da;
+}
+.nxWord svg {
+  color: var(--tone);
+}
+.nxTop .nxSource {
+  min-width: 0;
+  max-width: 35vw;
+  color: #4c525c;
+}
+.nxSource span,
+.nxStarts button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nxTop button {
+  flex-shrink: 0;
+}
+.nxTop .nxTools {
+  border: 1px solid #dcdfe3;
+  border-radius: 9px;
+  background: #fff;
+  padding-inline: 13px;
+}
+.nxGrow {
+  flex: 1;
+}
+.nxArea {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+}
+.nxLanding {
+  width: min(718px, 92%);
+  margin: auto;
+  padding: 18px 0 clamp(40px, 9vh, 140px);
+  text-align: center;
+}
+.nxRibbon {
+  display: block;
+  width: 196px;
+  margin: 0 auto 16px;
+  color: #214cbd;
+  animation: nxRise 0.7s ease-out;
+}
+@keyframes nxRise {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nxRibbon {
+    animation: none;
+  }
+}
+.nxRoom h1 {
+  font-weight: 600;
+  color: #20232a;
+  font-size: clamp(25px, 3vw, 37px);
+  letter-spacing: -0.058em;
+  line-height: 1.35;
+  margin: 0;
+}
+.nxLanding > p {
+  font-size: 15px;
+  color: var(--quiet);
+  margin: 10px 0 30px;
+}
+.nxComposer {
+  background: white;
+  border-radius: 20px;
+  padding: 16px 15px 13px 18px;
+  border: 1px solid #d2d6dd;
+  box-shadow:
+    0 5px 20px #24314b07,
+    0 2px 4px #34435e08;
+  text-align: left;
+}
+.nxComposer:focus-within {
+  border-color: #879ac4;
+  box-shadow: 0 3px 13px #33478e0b;
+}
+.nxComposer textarea {
+  margin: 0;
+  padding: 4px 5px;
+  border: 0;
+  font-size: 17px;
+  resize: none;
+  outline: 0;
+  line-height: 1.55;
+}
+.nxRoom textarea::placeholder,
+.nxRoom input::placeholder {
+  color: #797f88;
+}
+.nxControls {
+  padding-top: 8px;
+  gap: 1px;
+  color: #525b66;
+}
+.nxControls button {
+  padding: 8px;
+}
+.nxControls .nxSubmit,
+.nxDialog .nxGo {
+  background: var(--tone);
+  border-radius: 100px;
+  color: white;
+  width: 38px;
+  height: 38px;
+  margin-left: 9px;
+}
+.nxControls .nxSubmit:disabled {
+  opacity: 1;
+  background: #e9eaee;
+  color: #7c838b;
+}
+.nxSubmit svg.lucide {
+  width: 21px;
+  height: 21px;
+}
+.nxControls .nxSubmit:enabled:hover,
+.nxDialog .nxGo:hover {
+  background: #193e9a;
+}
+.nxModes {
+  display: flex;
+  border-radius: 10px;
+  background: #f3f4f6;
+  padding: 3px;
+}
+.nxModes button {
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 5px 10px;
+  color: #616974;
+}
+.nxModes button[aria-pressed="true"] {
+  background: white;
+  color: #1f439e;
+  box-shadow: 0 1px 3px #152a4e22;
+}
+.nxGraph button div i {
+  border-radius: 1px;
+}
+.nxDialog [role="alert"] {
+  color: #a53c16;
+}
+.nxTurn .nxRetry {
+  color: var(--tone);
+  padding: 5px 0;
+}
+@media (max-width: 390px) {
+  .nxModes button {
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+  .nxControls .nxSubmit {
+    margin-left: 3px;
+  }
+  .nxControls > button:not(.nxSubmit) {
+    padding: 6px;
+  }
+}
+.nxHint {
+  text-align: center;
+  color: var(--quiet);
+  font-size: 12px;
+  margin: 13px 0 0;
+}
+.nxStarts {
+  margin: 34px auto 0;
+  width: 95%;
+  text-align: left;
+}
+.nxStarts > div {
+  font-size: 13px;
+  color: var(--quiet);
+  margin-bottom: 6px;
+  padding-left: 9px;
+}
+.nxStarts button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 13px;
+  padding: 12px 10px;
+  font-size: 15px;
+  text-align: left;
+  font-weight: 400;
+}
+.nxStarts button + button {
+  border-radius: 0;
+  border-top: 1px solid var(--rule);
+}
+.nxStarts svg,
+.nxRow svg {
+  color: #717c91;
+}
+.nxStarts button svg:last-child {
+  margin-left: auto;
+}
+.nxStarts i {
+  margin: 0 5px;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: #c26b36;
+  flex-shrink: 0;
+}
+.nxWorking {
+  background: white;
+}
+.nxWorking .nxTop {
+  border-bottom: 1px solid var(--rule);
+  height: 62px;
+}
+.nxChat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  flex: 1;
+}
+.nxStream {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.nxStream > div,
+.nxDock {
+  width: min(730px, 91%);
+  margin: auto;
+}
+.nxTurn {
+  padding: 30px 0 12px;
+}
+.nxQuestion {
+  margin: 0 0 24px auto;
+  max-width: 88%;
+  width: fit-content;
+  padding: 10px 16px;
+  border-radius: 17px 17px 4px 17px;
+  background: #f0f2f6;
+  white-space: pre-wrap;
+}
+.nxTurn > small {
+  color: var(--tone);
+  font-weight: 500;
+}
+.nxAnswer {
+  margin: 8px 0 13px;
+  white-space: pre-wrap;
+  font-size: 16px;
+  line-height: 1.72;
+}
+.nxGraph {
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 12px;
+}
+.nxGraph button {
+  display: grid;
+  width: 100%;
+  padding: 6px 0;
+  grid-template-columns: 130px 1fr 150px;
+  gap: 12px;
+  font-size: 13px;
+  text-align: right;
+}
+.nxGraph button span:first-child {
+  text-align: left;
+}
+.nxGraph button div {
+  background: #eee;
+  height: 7px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.nxGraph i {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+}
+.nxGraph button + button i {
+  background: #989fad;
+}
+.nxTurn .nxTask,
+.nxEvidence > div > button,
+.nxDialog .nxRow {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  padding: 13px 2px;
+  border-top: 1px solid var(--rule);
+  width: 100%;
+  border-radius: 0;
+  font-size: 15px;
+}
+.nxTask small,
+.nxSaved small {
+  display: block;
+  margin-top: 3px;
+}
+.nxActions {
+  gap: 1px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  color: #525b6a;
+}
+.nxActions button,
+.nxShortcuts button,
+.nxEvidence .nxLine button {
+  font-size: 13px;
+  padding: 6px;
+}
+.nxActions svg.lucide {
+  width: 15px;
+}
+.nxTurn .nxStale {
+  color: #a84220;
+}
+.nxDock {
+  padding: 9px 0 16px;
+}
+.nxDock textarea {
+  font-size: 16px;
+}
+.nxShortcuts {
+  overflow: auto;
+  white-space: nowrap;
+  margin-bottom: 8px;
+}
+.nxShortcuts button {
+  padding: 5px 10px;
+  color: var(--tone);
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+}
+.nxNotebook {
+  padding: 24px 26px 0;
+  border-left: 1px solid var(--rule);
+  background: #f8f9fa;
+  display: flex;
+  flex-direction: column;
+  width: clamp(380px, 36vw, 650px);
+}
+.nxLine {
+  justify-content: space-between;
+}
+.nxLine strong {
+  font-size: 18px;
+}
+.nxNotebook > small {
+  margin: 8px 0 12px;
+}
+.nxTabs {
+  border-bottom: 1px solid #d8dce2;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.nxTabs button {
+  padding: 8px 3px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.nxTabs button[aria-pressed="true"] {
+  color: var(--tone);
+  border-color: var(--tone);
+  font-weight: 700;
+}
+.nxNotebook > input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.nxEvidence,
+.nxDocs {
+  overflow: auto;
+  scrollbar-width: thin;
+  min-height: 0;
+  padding-bottom: 20px;
+}
+.nxEvidence > div {
+  padding: 13px 0;
+  border-bottom: 1px solid #dedfe2;
+}
+.nxEvidence > div > button {
+  border: 0;
+  padding: 5px 0;
+  line-height: 1.65;
+  font-weight: 400;
+}
+.nxEvidence small b,
+.nxEvidence .nxLine button {
+  color: var(--tone);
+}
+.nxDocs > div {
+  margin: 14px 0 24px;
+}
+.nxDocs textarea {
+  margin: 4px 0;
+  line-height: 1.65;
+  padding: 12px;
+  resize: vertical;
+}
+.nxDialog {
+  width: min(460px, 95vw);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 0;
+  max-height: 90dvh;
+  box-shadow: 0 20px 80px #12182c22;
+}
+.nxDialog::backdrop {
+  background: #171d3044;
+}
+.nxDialog > div {
+  padding: 22px 26px;
+}
+.nxDialog .nxLine:first-child {
+  margin-bottom: 18px;
+}
+.nxDialog label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.nxDialog label:not(.nxCheck) > * {
+  width: 72%;
+  margin-left: auto;
+  min-width: 0;
+}
+.nxDialog p {
+  font-size: 14px;
+  color: #56606a;
+  margin: 14px 0 8px;
+}
+.nxDialog .nxGo {
+  width: 100%;
+  margin: 18px 0 0;
+  border-radius: 8px;
+  min-height: 43px;
+}
+.nxForms {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.nxForms button {
+  border: 1px solid var(--rule);
+  font-size: 13px;
+  padding: 6px 9px;
+}
+.nxForms button[aria-pressed="true"] {
+  color: var(--tone);
+  background: #e9eefa;
+  border-color: #becdf7;
+}
+.nxSaved button:first-child {
+  text-align: left;
+  flex: 1;
+  justify-content: start;
+}
+.nxSaved {
+  border-top: 1px solid var(--rule);
+}
+button.nxBack {
+  padding: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  border: 0;
+  color: var(--blue);
+}
+@media (max-width: 1039px) {
+  .nxSplit .nxChat {
+    display: none;
+  }
+  .nxNotebook {
+    width: 100%;
+    border: 0;
+    padding: 17px max(5vw, 16px) 0;
+  }
+  .nxTop button:not(.nxSource) span {
+    display: none;
+  }
+  .nxTop .nxSource {
+    max-width: 45vw;
+  }
+}
+@media (max-width: 650px) {
+  .nxTop,
+  .nxWorking .nxTop {
+    height: 58px;
+    padding: 0 11px;
+    gap: 2px;
+  }
+  .nxTop button,
+  .nxTop .nxTools {
+    padding: 8px;
+    border: none;
+    background: none;
+  }
+  .nxWord {
+    font-size: 0;
+    gap: 0;
+    padding-right: 7px;
+    margin: 0;
+  }
+  .nxTop .nxSource {
+    flex: 0 1 auto;
+    gap: 4px;
+    max-width: 55vw;
+    font-size: 13px;
+  }
+  .nxLanding {
+    padding: 26px 0 34px;
+  }
+  .nxRibbon {
+    width: 143px;
+    margin-bottom: 12px;
+  }
+  .nxLanding h1 {
+    font-size: clamp(21px, 6.1vw, 27px);
+  }
+  .nxLanding > p {
+    margin: 8px 0 22px;
+    font-size: 13px;
+  }
+  .nxComposer {
+    padding: 12px;
+  }
+  .nxComposer textarea {
+    font-size: 16px;
+  }
+  .nxControls > button {
+    font-size: 13px;
+  }
+  .nxControls button span {
+    display: none;
+  }
+
+  .nxStarts {
+    margin-top: 24px;
+  }
+  .nxStarts button {
+    gap: 8px;
+    font-size: 14px;
+    padding: 12px 4px;
+  }
+  .nxHint {
+    font-size: 11px;
+    margin-top: 9px;
+  }
+  .nxGraph button {
+    grid-template-columns: 32px 1fr 130px;
+    gap: 7px;
+  }
+  .nxGraph small {
+    display: none;
+  }
+  .nxTurn {
+    padding-top: 15px;
+  }
+  .nxDock {
+    padding-bottom: 10px;
+  }
+  .nxActions button {
+    font-size: 12px;
+    gap: 3px;
+    padding: 6px 4px;
+  }
+  .nxDialog > div {
+    padding: 16px;
+  }
+  .nxNotebook > small {
+    font-size: 12px;
+  }
+  header .nxBack {
+    font-size: 0;
+    gap: 0;
+  }
+}
+.nxSignal b {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tone);
+}
+.nxStarts .nxSignal svg:last-child {
+  margin-left: 0;
+}
+.nxSignal svg:first-child {
+  color: var(--tone);
+}
+.nxPlanOptions,
+.nxPlanOptions label,
+.nxWaiting {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.nxPlanOptions input {
+  accent-color: var(--tone);
+}
+.nxPlanOptions button,
+.nxWaiting button {
+  padding: 2px 6px;
+  font-size: 12px;
+  color: var(--tone);
+}
+.nxWaiting {
+  font-size: 14px;
+  color: var(--tone);
+  padding: 10px 0;
+}
+.nxTrace {
+  margin: 6px 0 16px;
+}
+.nxTrace summary {
+  font-size: 13px;
+  color: var(--quiet);
+  padding: 6px 0;
+}
+.nxTrace ol {
+  margin: 0 0 14px;
+  padding: 5px 0 5px 22px;
+  border-left: 2px solid #dce3f4;
+  list-style: none;
+  font-size: 13px;
+}
+.nxTrace li {
+  display: grid;
+  grid-template-columns: 95px 1fr;
+  gap: 8px;
+  padding: 5px 0;
+}
+.nxTrace li span {
+  color: #505967;
+}
+.nxTrace .nxDanger {
+  padding: 4px 0;
+  color: #9b4d25;
+  font-size: 13px;
+}
+@media (max-width: 650px) {
+  .nxControls {
+    flex-wrap: wrap;
+  }
+  .nxModes {
+    order: -1;
+    width: 100%;
+    margin-bottom: 5px;
+  }
+  .nxModes button {
+    flex: 1;
+    font-size: 13px;
+  }
+  .nxTop .nxSource {
+    max-width: calc(100vw - 218px);
+  }
+  .nxStarts .nxSignal b {
+    font-size: 12px;
+  }
+  .nxTrace li {
+    display: block;
+  }
+  .nxTrace li b {
+    display: block;
+  }
+  .nxExamples button span {
+    white-space: normal;
+  }
+  .nxControls button span {
+    display: inline;
+  }
+  .nxPlanOptions span {
+    display: none;
+  }
+  .nxWorking .nxComposer {
+    padding: 7px 10px;
+  }
+  .nxWorking .nxControls {
+    padding-top: 0;
+  }
+  .nxWorking .nxDock textarea {
+    height: 46px;
+  }
+}
+.nxStarts .nxSignal span {
+  white-space: normal;
+  text-align: left;
+}
+.nxTrace .nxPlanTime {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 650px) {
+  .nxSignal span {
+    font-size: 13px;
+  }
+  .nxStarts .nxSignal {
+    align-items: center;
+  }
+  .nxPlanOptions span {
+    display: inline;
+    width: 100%;
+    font-size: 11px;
+  }
+}

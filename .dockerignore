@@ -13,3 +13,7 @@
 !market.py
 !access.py
 !campaign.py
+!conversation.py
+!agent.py
+!sales.py
+!data/performance.csv

@@ -98,10 +98,17 @@ def mount(app, db, many):
                     429, "판매처 보호를 위해 5분 간격으로 조회해 주세요."
                 )
             last[0] = time.time()
-        result = market.collect()
+        with db() as c:
+            config = market.watchlist(c)
+        result = market.collect(config["urls"])
         if not result["items"]:
             raise HTTPException(503, "판매처 조회 실패 · 이전 기록을 유지합니다.")
         with db() as c:
+            c.execute("begin immediate")
+            if config["revision"] != market.watchlist(c)["revision"]:
+                raise HTTPException(
+                    409, "조회 도중 추적 목록이 바뀌었습니다. 현재 기록을 유지합니다."
+                )
             c.execute(
                 "insert into observations(payload) values(?)", (json.dumps(result),)
             )

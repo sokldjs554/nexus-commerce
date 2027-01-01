@@ -873,56 +873,10 @@ hr {
     min-height: 0;
   }
 }
-/* NEXUS signature */
-.logo {
-  letter-spacing: 0.065em;
-}
-.workspace {
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(114deg, #1c2b40 43%, #174347);
-}
-.workspace .contour {
-  position: absolute;
-  right: -3px;
-  bottom: 0;
-  width: 43%;
-  height: 100%;
-  opacity: 0.32;
-  z-index: -1;
-  pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent, #000);
-}
-aside button.active {
-  position: relative;
-  background: linear-gradient(105deg, #15534e, #163943);
-}
-aside button.active:before {
-  content: "";
-  height: 45%;
-  width: 3px;
-  position: absolute;
-  left: 0;
-  background: #68e7cb;
-  border-radius: 0 3px 3px 0;
-}
-.heading h1 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.heading h1 svg {
-  flex-shrink: 0;
-}
 .phoneOffers {
   display: none;
 }
 @media screen and (max-width: 740px) {
-  .heading h1 svg {
-    width: 17px;
-    height: 21px;
-  }
   .desktopOffers {
     display: none;
   }

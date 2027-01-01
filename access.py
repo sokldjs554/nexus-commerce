@@ -81,12 +81,13 @@ def allowed(req, identity):
         return True
     if url.startswith(("/api/export/", "/api/audit")):
         return False
-    if url.startswith("/api/check-copy/"):
+    if url.startswith(("/api/check-copy/", "/api/ask/")):
         return True
     if req.method == "GET":
         return True
     return identity["role"] == "editor" and url.startswith(
         (
+            "/api/agent/",
             "/api/review/",
             "/api/suggest/",
             "/api/draft/",

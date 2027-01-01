@@ -11,7 +11,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 import engine as ai
-from inputs import parse, sample
+from inputs import parse, sample, inspect_columns
+import conversation, agent, sales, market
 from evaluate import evaluate
 
 ROOT = Path(__file__).resolve().parent
@@ -85,6 +86,10 @@ def add(c, name, rows, errors):
 def init():
     with db() as c:
         workflow.init(c)
+        sales.init(c)
+        c.execute(
+            "create table if not exists market_watch(id integer primary key,urls text,revision integer)"
+        )
         c.executescript("""
         CREATE TABLE IF NOT EXISTS experiments(
             id INTEGER PRIMARY KEY AUTOINCREMENT, result TEXT NOT NULL,
@@ -147,7 +152,9 @@ def example():
 
 
 @app.post("/api/import")
-async def upload(request: Request, name: str):
+async def upload(
+    request: Request, name: str, preview: bool = False, mapping: str | None = None
+):
     if not name.lower().endswith((".xlsx", ".csv")):
         raise HTTPException(400, "CSV 또는 XLSX 파일을 선택하세요.")
     data = bytearray()
@@ -156,7 +163,11 @@ async def upload(request: Request, name: str):
         if len(data) > 5000000:
             raise HTTPException(413, "5MB 초과")
     try:
-        rows, errors = parse(bytes(data), name.lower().endswith(".xlsx"))
+        xlsx = name.lower().endswith(".xlsx")
+        if preview:
+            return inspect_columns(bytes(data), xlsx)
+        columns = [int(i) for i in mapping.split(",")] if mapping else None
+        rows, errors = parse(bytes(data), xlsx, columns)
     except (UnicodeError,):
         raise HTTPException(400, "UTF-8 CSV로 저장해 주세요.")
     except ValueError as e:
@@ -327,30 +338,65 @@ def lab():
         if latest is None:
             latest = result
         hybrid = result["methods"]["hybrid"]
-        history.append(dict(
-            id=record["id"], created=record["created"], model=result["model"],
-            ms=result["ms"], correct=hybrid["correct"], total=len(result["rows"]),
-            macro=hybrid["macro"],
-            errors=sum(bool(r.get("error")) for r in result["rows"]),
-            calls=sum(bool(r["reason"]) for r in result["rows"]),
-        ))
+        history.append(
+            dict(
+                id=record["id"],
+                created=record["created"],
+                model=result["model"],
+                ms=result["ms"],
+                correct=hybrid["correct"],
+                total=len(result["rows"]),
+                macro=hybrid["macro"],
+                errors=sum(bool(r.get("error")) for r in result["rows"]),
+                calls=sum(bool(r["reason"]) for r in result["rows"]),
+            )
+        )
     if latest is None:
         path = data / "hybrid.json"
         latest = json.loads(path.read_text()) if path.exists() else evaluate()
-    return dict(**latest, history=history, first=json.loads((data / "first.json").read_text()))
+    return dict(
+        **latest, history=history, first=json.loads((data / "first.json").read_text())
+    )
 
 
 @app.post("/api/experiment")
 def experiment():
     result = evaluate(True)
     with db() as c:
-        c.execute("insert into experiments(result) values(?)",
-                  (json.dumps(result, ensure_ascii=False),))
-        c.execute("delete from experiments where id not in "
-                  "(select id from experiments order by id desc limit 20)")
+        c.execute(
+            "insert into experiments(result) values(?)",
+            (json.dumps(result, ensure_ascii=False),),
+        )
+        c.execute(
+            "delete from experiments where id not in "
+            "(select id from experiments order by id desc limit 20)"
+        )
     return lab()
 
 
+@app.post("/api/ask/{batch}")
+def ask(batch: int, query: conversation.Query, request: Request):
+    if query.creative and request.state.identity["role"] == "viewer":
+        raise HTTPException(403, "조회 계정은 로컬 모델을 사용할 수 없습니다.")
+    with db() as c:
+        one(c, "select id from batches where id=?", batch)
+        rows = many(
+            c,
+            "select * from reviews where batch=? order by danger desc,dt desc,id desc",
+            batch,
+        )
+        if not query.run:
+            additional = sales.respond(
+                c, batch, query.question, query.scope, rows, query.follow_sales
+            ) or market.respond(c, query.question, query.scope)
+            if additional:
+                return additional
+    return conversation.answer(query, rows)
+
+
+sales.mount(app, db)
+market.mount(app, db)
+agent.mount(app, db, many)
 service.mount(app, db, many)
 app.mount(
     "/",

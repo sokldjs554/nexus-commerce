@@ -10,15 +10,15 @@ section:nth-of-type(4) hr{margin:12px 0}
 section:nth-of-type(5) p{font-size:15px;line-height:1.55;margin:4px 0 12px}section:nth-of-type(5) hr{margin:12px 0}
 article img{max-height:410px;object-fit:contain;width:auto;max-width:100%;justify-self:center}section:nth-of-type(4) article img{max-height:385px}section:nth-of-type(2) article img{max-height:345px}</style>
 <section><header>NEXUS　 /　 COMMERCE <span>AI BUILDER　 ·　 PROJECT 01</span></header>
-<h1>고객 리뷰 1,000건에서<br>오늘 먼저 볼 문제를 찾는 법</h1>
-<p>가상 생활용품 브랜드의 리뷰 분류, 이상 신호 검토, 담당자 승인까지 연결한 로컬 웹 서비스</p>
-<article><img src="focus-dashboard.png"><div><b>01　운영 병목</b><p>리뷰를 한 줄씩 읽으면 반복 불만의 증가를 놓치고, 별점만 보면 안전 문제를 놓칠 수 있습니다.</p><b>02　해결 가설</b><p>안전 표현과 판단이 애매한 리뷰를 먼저 보여주면 검토자의 시간을 더 중요한 사례에 쓸 수 있습니다.</p><b>03　구현 범위</b><p>React · TypeScript · FastAPI · SQLite · Ollama 기반으로 데이터 입력부터 승인본 출력까지 구현했습니다.</p></div></article>
-<footer>NEXUS Commerce　 /　 리뷰 기반 업무 자동화 <span>01　 /　 05</span></footer></section>
+<h1>“배송도 늦었다는 리뷰까지 넣으면<br>포장 문제는 몇 건일까?”</h1>
+<p>가상 리뷰 1,000건에서 출발해 분석 기준을 바꾸고 팀별 문서를 만드는 커머스 업무 도구</p>
+<article><img src="conversation-evidence.png"><div><b>한 가지 분류가 놓친 단서</b><p>상자가 눌렸고 배송도 늦었다는 후기 R0457은 주 분류가 배송 지연입니다. 포장팀이 볼 목록에서는 빠졌습니다.</p><b>조건을 바꾸면 28건에서 45건으로</b><p>관련 표현까지 넓혀 17건을 추가로 찾았습니다. 사용자가 후보를 제외하면 분자와 분모를 다시 계산합니다.</p><b>직접 구현한 범위</b><p>React · TypeScript · FastAPI · SQLite 기반으로 원문 대조, 로컬 모델 대화, 기준 재사용과 승인 절차를 연결했습니다.</p></div></article>
+<footer>NEXUS Commerce　 /　 리뷰 기반 업무 자동화 <span>01　 /　 07</span></footer></section>
 <section><header>NEXUS　 /　 OPERATIONS <span>01　업무 설계</span></header><h1>불만 건수와 비율을 함께 확인합니다</h1>
 <p>가상 데이터의 마지막 7일과 직전 7일을 비교했습니다. 한 건에는 주된 문제 하나를 부여합니다.</p>
 <div class="tiles"><aside><strong>544</strong>최근 7일 리뷰 · 직전 456건</aside><aside><strong>135 / 544</strong>불만으로 분류한 리뷰 24.8%</aside><aside><strong>66</strong>우선 검토 후보 · 안전 신호 1건 포함</aside></div>
 <article style="grid-template-columns:1.12fr 1fr"><img src="focus-review.png"><div><b>상품 단위　 /　 텀블러 포장 문제</b><p>포장 파손 분류가 1/105건에서 28/132건으로 증가했습니다. 박스 규격과 완충재 점검을 요청하되, 원인은 실물 확인 전까지 단정하지 않습니다.</p><b>리뷰 단위　 /　 머그 손잡이 파손</b><p>부상과 응대 불만을 함께 언급한 리뷰를 먼저 노출합니다. 분류 사유를 저장해야 다음 단계로 넘어갑니다.</p><b>출력 통제</b><p>근거를 다시 검토하면 과거 승인본은 내보내기에서 제외됩니다. 외부 발송은 하지 않습니다.</p></div></article>
-<footer>가상 시나리오　 /　 2026.12.18 – 12.31 <span>02　 /　 05</span></footer></section>
+<footer>가상 시나리오　 /　 2026.12.18 – 12.31 <span>02　 /　 07</span></footer></section>
 <section><header>NEXUS　 /　 EXPERIMENT <span>02　모델 평가</span></header><h1>출력 오류를 없애도 정답은 늘지 않았습니다</h1>
 <p>7개 유형별 4건씩 수기로 정답을 붙였습니다. 검토 대상 10건에만 Qwen 2.5 1.5B를 호출했습니다.</p>
 <table><tr><th>방법</th><th>정답</th><th>정확도</th><th>Macro F1</th><th>모델 실패·대체</th></tr>
@@ -28,12 +28,12 @@ article img{max-height:410px;object-fit:contain;width:auto;max-width:100%;justif
 <tr><td>규칙 + 모델 · JSON</td><td>24 / 28</td><td>85.7%</td><td>0.852</td><td>0 / 10</td></tr></table>
 <div class="tiles" style="grid-template-columns:1fr 1fr"><aside><b>개선한 사례</b><p>“교환 문의 일주일째 무응답”</p>규칙은 기간 표현을 배송 지연으로 해석했지만 모델은 고객 응대 문제를 골랐습니다.</aside><aside><b>악화한 사례</b><p>“가장자리 마감에 손을 베였어요”</p>규칙의 상품 불량을 모델이 포장 파손으로 바꿨습니다. 부상 경고는 별도 규칙으로 유지합니다.</aside></div>
 <small>동일 개발 예시를 두 번 사용했습니다. 실제 쇼핑몰 정확도나 독립 검증 성능으로 일반화할 수 없습니다.<br>실험 원본은 data/first.json과 data/hybrid.json에 있습니다. 모델 실패 시 규칙 예측으로 평가했습니다.</small>
-<footer>실험 결정　 /　 규칙으로 분류하고 모델은 요청 시 보조 의견 제공 <span>03　 /　 05</span></footer></section>
+<footer>실험 결정　 /　 규칙으로 분류하고 모델은 요청 시 보조 의견 제공 <span>03　 /　 07</span></footer></section>
 <section><header>NEXUS　 /　 DELIVERY <span>03　실행 및 운영</span></header><h1>실제 도입 전에 무엇을 더 검증할까?</h1>
 <p>클릭 수보다 담당자의 판단 시간과 놓치는 문제를 같이 측정합니다.</p>
 <article><img src="focus-evaluation.png"><div><b>①　검토 시간 측정</b><p>유형별 서로 다른 예시를 하나씩 뽑아 직접 분류와 규칙 보조를 7건씩 진행합니다. 순서는 무작위입니다.</p><b>②　비용과 품질 판단</b><p>이 Mac에서 CS 답변 한 건에 약 109초가 걸렸습니다. 템플릿과 유사한 결과여서 기본 경로에 모델 호출을 넣지 않았습니다.</p><b>③　실무 전환 조건</b><p>익명화한 실제 리뷰로 새 평가 세트를 만들고 검토자별 시간, 오분류, 안전 신호 누락을 함께 비교합니다.</p></div></article>
-<hr><b>시연 순서</b><p>운영 대시보드 → 안전 신호 원문 검토 → 수정 사유 저장 → 개선 요청 생성 → 문구 확인 및 승인 → CSV</p>
-<footer>로컬 PoC · 역할별 접근 제어　 /　 실제 업무 시간 절감률 미측정 <span>04　 /　 05</span></footer></section>
+<hr><b>시연 순서</b><p>상품 이슈 → 안전 신호 원문 검토 → 수정 사유 저장 → 개선 요청 생성 → 문구 확인 및 승인 → CSV</p>
+<footer>로컬 PoC · 역할별 접근 제어　 /　 실제 업무 시간 절감률 미측정 <span>04　 /　 07</span></footer></section>
 <section><header>NEXUS　 /　 WORKFLOW <span>04　운영 자동화</span></header>
 <h1>반복 작업은 묶고, 승인은 사람이 합니다</h1>
 <p>같은 리뷰에서 여러 팀의 작업이 생길 때 필요한 초안만 골라 한 번에 생성합니다.</p>
@@ -42,4 +42,16 @@ article img{max-height:410px;object-fit:contain;width:auto;max-width:100%;justif
 <b>중복과 변경에 대응</b><p>같은 리뷰 버전과 유형의 기존 초안은 건너뜁니다. 미리 본 근거가 바뀌면 재확인 전까지 실행을 중단합니다.</p>
 <b>역할별 책임 분리</b><p>팀 모드에서 편집자는 검토와 초안 작성, 관리자는 승인과 내보내기를 담당합니다. 작업 요청과 결과 코드를 기록합니다.</p></div></article>
 <hr><b>시장 조사도 근거 중심으로</b><p>국내 판매처의 보온 머그컵 2종에서 일반가와 회원가를 구분하고 100mL당 가격을 계산합니다. 판매처 링크와 조회 시각을 보존해 직접 대조할 수 있습니다.</p>
-<footer>IKEA 코리아 공개 상품 페이지　 /　 50497272 · 40511527 <span>05　 /　 05</span></footer></section></html>
+<footer>IKEA 코리아 공개 상품 페이지　 /　 50497272 · 40511527 <span>05　 /　 07</span></footer></section><section><header>NEXUS　 /　 DECISION <span>05　조건 재사용</span></header>
+<h1>“급증한 문제를 찾아 팀별 초안을 만들어 줘”</h1>
+<p>에이전트가 조사 대상을 고른 이유와 원문을 함께 보여 줍니다. 데이터와 작성 중인 문서는 기기에서 검토합니다.</p>
+<article><img src="agent.png"><div><b>조사 기준</b><p>각 기간 후기 20건 이상인 상품에서 주 분류가 3건 이상이고 비중이 5%p 이상 오른 문제를 찾습니다.</p><b>실행과 검증</b><p>조사 방법이 모호하면 로컬 모델이 도구를 제안합니다. 서버가 원문을 집계하고 검토 변경 여부를 다시 확인합니다.</p><b>팀별 다음 행동</b><p>물류는 포장 규격과 완충재 기록을 대조합니다. 마케팅은 점검 전까지 ‘개선 완료’ 표현을 보류합니다.</p></div></article>
+<footer>가상 데이터에서 확인한 후보 수　 /　 실제 사고 건수와 고객 수는 미확인 <span>06　 /　 07</span></footer></section>
+<section><header>NEXUS　 /　 PERFORMANCE <span>06　판매 실적 대조</span></header>
+<h1>광고로 들어온 주문에서 반품이 늘었을까?</h1>
+<p>데일리 보온 텀블러 600mL의 최근 7일과 직전 7일을 주문일 기준으로 비교했습니다.</p>
+<article><img src="performance.png" alt="유입별 반품률과 매출 대조"><div>
+<b>주문이 늘어난 효과를 분리</b><p>광고 유입은 210건 중 7건에서 280건 중 28건으로 반품률이 3.3%에서 10.0%로 올랐습니다. 일반 유입은 두 기간 모두 5.0%입니다.</p>
+<b>광고비와 환불액 대조</b><p>광고 유입 순매출 604만 8천 원을 광고비 112만 원으로 나눈 ROAS는 540%입니다. 이익률은 원가 정보가 있어야 계산할 수 있습니다.</p>
+<b>팀에서 확인할 가설</b><p>광고의 상품 설명과 실제 배송 상태가 달랐을까요? 반품 사유와 광고 소재를 대조하고 반품 가능 기간이 지난 주문끼리 다시 비교합니다.</p></div></article>
+<footer>가상 실적 280행　 /　 상품·기간 단위 비교로 인과관계는 판단할 수 없음 <span>07　 /　 07</span></footer></section></html>

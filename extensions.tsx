@@ -15,12 +15,13 @@ import {
 } from "lucide-react";
 import { fmt, pct, rate } from "./analytics";
 
-export async function api(path: string, body?: unknown) {
+export async function api(path: string, body?: unknown, signal?: AbortSignal) {
   const res = await fetch(
     "/api/" + path,
     body === undefined
       ? {}
       : {
+          signal,
           method: "POST",
           headers: {
             "X-Nexus": "1",
@@ -444,8 +445,8 @@ export function Monitor({ admin }: { admin: boolean }) {
         </button>
       </h2>
       <p>
-        IKEA 코리아 휴대용 보온 머그컵 2종 · 배송비 제외 · 조회 시점에 공개된
-        가격입니다. 아래 수동 비교표와 별도로 관리합니다.
+        IKEA 코리아 추적 상품 · 배송비 제외 · 조회 시점에 공개된 가격입니다.
+        아래 수동 비교표와 별도로 관리합니다.
       </p>
       {message && <article>{message}</article>}
       {data && (

@@ -106,3 +106,67 @@ export function analyze(s: Store, days: number) {
     .sort((a, b) => b.n - a.n || b.val - a.val);
   return { last, start, now, before, daily, issues, ranked };
 }
+
+export function groupIssues(now: Review[], before: Review[]) {
+  const products = new Map<
+    string,
+    {
+      total: number;
+      previous: number;
+      counts: Map<string, number>;
+      groups: Map<string, Review[]>;
+    }
+  >();
+  for (const row of now) {
+    let p = products.get(row.product);
+    if (!p) {
+      p = { total: 0, previous: 0, counts: new Map(), groups: new Map() };
+      products.set(row.product, p);
+    }
+    p.total++;
+    if (!bad(row)) continue;
+    const group = p.groups.get(row.label) ?? [];
+    group.push(row);
+    p.groups.set(row.label, group);
+  }
+  for (const row of before) {
+    const p = products.get(row.product);
+    if (!p) continue;
+    p.previous++;
+    p.counts.set(row.label, (p.counts.get(row.label) ?? 0) + 1);
+  }
+  return [...products]
+    .flatMap(([product, p]) =>
+      [...p.groups].map(([label, rows]) => {
+        const prev = p.counts.get(label) ?? 0;
+        const share = rate(rows.length, p.total);
+        return {
+          key: JSON.stringify([product, label]),
+          product,
+          label,
+          rows,
+          total: p.total,
+          previous: p.previous,
+          prev,
+          share,
+          delta: p.previous ? share - rate(prev, p.previous) : null,
+        };
+      }),
+    )
+    .sort(
+      (a, b) =>
+        b.rows.length - a.rows.length ||
+        b.share - a.share ||
+        a.product.localeCompare(b.product, "ko"),
+    );
+}
+
+export function excerpts(rows: Review[]) {
+  const unique = new Map<string, Review>();
+  for (const row of rows) {
+    const text = row.text.trim().replace(/\s+/g, " ");
+    if (!unique.has(text)) unique.set(text, row);
+    if (unique.size === 3) break;
+  }
+  return [...unique.values()];
+}

@@ -29,8 +29,7 @@ MODEL = os.getenv("NEXUS_MODEL", "qwen2.5:1.5b")
 API = os.getenv("NEXUS_OLLAMA", "http://127.0.0.1:11434").rstrip("/")
 
 
-def classify(text, stars, version=2):
-    danger = bool(re.search(DANGER, text))
+def signals(text, version=2):
     clean = re.sub(
         "불량이? 없|하자(가|도)? 없|늦지 않|파손(이|도)? 없|깨지지 않", "", text
     )
@@ -46,6 +45,12 @@ def classify(text, stars, version=2):
         and not re.search("제품|상품|본체|내용물|불량|깨|고장", clean)
     ):
         hits.remove(2)
+    return hits
+
+
+def classify(text, stars, version=2):
+    danger = bool(re.search(DANGER, text))
+    hits = signals(text, version)
     index = hits[0] if hits else (5 if stars <= 2 else 6)
     reasons = []
     if danger:

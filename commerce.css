@@ -1,0 +1,203 @@
+.coPage {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.coPage small,
+.coChart small {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+}
+.coPage details {
+  border-block-end: 1px solid var(--line);
+  padding: 14px 0;
+}
+.coPage details summary {
+  font-weight: 600;
+}
+.coPage details p,
+.coPreview p,
+.coNote {
+  color: #505d70;
+  line-height: 1.7;
+}
+.coPage [role="alert"] {
+  color: #a34227;
+}
+.coLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.coFile {
+  padding: 17px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.coFile strong {
+  font-size: 18px;
+  display: block;
+  margin-bottom: 4px;
+}
+.coPreview {
+  background: #eff3fa;
+  border-left: 3px solid var(--blue);
+  padding: 16px 20px;
+}
+.coFilters {
+  margin: 26px 0 12px;
+}
+.coFilters > .row {
+  min-width: 0;
+}
+.coColumns {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 30px;
+  margin: 22px 0;
+}
+.coColumns > div {
+  min-width: 0;
+}
+.coColumns table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.coColumns td,
+.coColumns th {
+  padding: 9px 12px;
+}
+.coColumns tr > :not(:first-child) {
+  text-align: right;
+}
+.coChart {
+  padding: 14px 0 20px;
+  border-block: 1px solid var(--line);
+  margin: 14px 0 18px;
+}
+.coColumns .coChart {
+  margin-top: 0;
+}
+.coSegment {
+  display: grid;
+  grid-template-columns: 40px 1fr 68px;
+  align-items: center;
+  gap: 12px;
+  margin: 23px 0;
+}
+.coSegment > b:last-child {
+  text-align: right;
+  color: var(--blue);
+  font-size: 13px;
+}
+.coBar {
+  display: grid;
+  grid-template-columns: 30px 1fr 53px 85px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+  gap: 6px;
+}
+.coBar strong,
+.coBar span:last-child {
+  text-align: right;
+}
+.coBar strong {
+  color: var(--ink);
+}
+.coBar div {
+  background: #eef0f3;
+}
+.coBar i {
+  display: block;
+  border-radius: 2px;
+  margin: 0;
+  height: 9px;
+  background: var(--blue);
+}
+.coBar + .coBar {
+  margin-top: 10px;
+}
+.coBar + .coBar i {
+  background: #a1abba;
+}
+.coResearch {
+  margin: 0 0 24px;
+}
+.coResearch .coLine {
+  margin: 12px 0;
+}
+.coResearch input {
+  flex: 1;
+  min-width: 120px;
+}
+.coResearch a,
+.coOffer {
+  color: var(--blue);
+  text-decoration: none;
+}
+.coResearch a {
+  flex: 1;
+  min-width: 160px;
+}
+.coOffer {
+  display: block;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.nxRoom button.coGo {
+  border: 1px solid var(--line);
+  color: var(--tone);
+  margin-bottom: 12px;
+}
+.nxTurn .coSource,
+.nxTurn .coSource + small {
+  display: block;
+  line-height: 1.6;
+  margin: 4px 0;
+  color: var(--sub);
+  font-weight: 400;
+}
+.nxTurn .coSource + small {
+  margin-bottom: 12px;
+}
+.coPage .scroll {
+  overflow: auto;
+}
+@media (max-width: 1100px) {
+  .coColumns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .coSegment {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .coSegment > div {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .coBar {
+    grid-template-columns: 27px 1fr 49px 72px;
+    font-size: 12px;
+  }
+  .coColumns td,
+  .coColumns th {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .coFile .row {
+    flex-wrap: wrap;
+  }
+  .coFile button,
+  .coFile .button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .coPage select {
+    max-width: 100%;
+  }
+}
